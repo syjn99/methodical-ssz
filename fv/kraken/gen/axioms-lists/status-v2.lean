@@ -1,6 +1,14 @@
 import Prysm.StatusV2.Code
 import Prysm.StatusV2.GeneratedDecodeAccept
 import Prysm.StatusV2.GeneratedEncodeFastPath
+import Prysm.StatusV2.DecodeSpec
+import Prysm.StatusV2.GeneratedEncodeFastPathSpec
+import Prysm.StatusV2.Spec
+import Prysm.StatusV2.SpecChecker
+import Prysm.StatusV2.SpecDescription
+import Prysm.StatusV2.WitnessGeneratedDecodeAccept
+import Prysm.StatusV2.WitnessGeneratedDecodeRejectSize
+import Prysm.StatusV2.WitnessGeneratedEncodeFastPath
 
 /-! Hand list of the `StatusV2` declarations for `gen/checks/axioms_gate.py`.
 Each name must be in the declaration dump and use only the standard axioms. -/
@@ -114,3 +122,122 @@ Each name must be in the declaration dump and use only the standard axioms. -/
 #print axioms Prysm.StatusV2.Encode.generated_head
 #print axioms Prysm.StatusV2.Encode.generated_head_kind
 #print axioms Prysm.StatusV2.Encode.generated_layout
+#print axioms Prysm.StatusV2.Decode.accept_spec
+#print axioms Prysm.StatusV2.Decode.reject_complete
+#print axioms Prysm.StatusV2.Decode.reject_size_spec
+#print axioms Prysm.StatusV2.Encode.generated_fast_spec
+#print axioms Prysm.StatusV2.Encode.generated_fast_split
+#print axioms Prysm.StatusV2.SszValue
+#print axioms Prysm.StatusV2.SszValue._sizeOf_1
+#print axioms Prysm.StatusV2.SszValue._sizeOf_inst
+#print axioms Prysm.StatusV2.SszValue.accepted_is_encoding
+#print axioms Prysm.StatusV2.SszValue.casesOn
+#print axioms Prysm.StatusV2.SszValue.ctorIdx
+#print axioms Prysm.StatusV2.SszValue.earliestAvailableSlot
+#print axioms Prysm.StatusV2.SszValue.encode
+#print axioms Prysm.StatusV2.SszValue.encode.eq_1
+#print axioms Prysm.StatusV2.SszValue.encode_size
+#print axioms Prysm.StatusV2.SszValue.encode_toList_generated
+#print axioms Prysm.StatusV2.SszValue.finalizedEpoch
+#print axioms Prysm.StatusV2.SszValue.finalizedRoot
+#print axioms Prysm.StatusV2.SszValue.forkDigest
+#print axioms Prysm.StatusV2.SszValue.headRoot
+#print axioms Prysm.StatusV2.SszValue.headSlot
+#print axioms Prysm.StatusV2.SszValue.mk
+#print axioms Prysm.StatusV2.SszValue.mk._flat_ctor
+#print axioms Prysm.StatusV2.SszValue.mk.inj
+#print axioms Prysm.StatusV2.SszValue.mk.injEq
+#print axioms Prysm.StatusV2.SszValue.mk.noConfusion
+#print axioms Prysm.StatusV2.SszValue.mk.sizeOf_spec
+#print axioms Prysm.StatusV2.SszValue.noConfusion
+#print axioms Prysm.StatusV2.SszValue.noConfusionType
+#print axioms Prysm.StatusV2.SszValue.rec
+#print axioms Prysm.StatusV2.SszValue.recOn
+#print axioms Prysm.StatusV2.SszValue.roundtrip
+#print axioms Prysm.StatusV2.SszValue.serialize_eq
+#print axioms Prysm.StatusV2.SszValue.serialize_eq_checker
+#print axioms Prysm.StatusV2.SszValue.spec_accepts_iff
+#print axioms Prysm.StatusV2.SszValue.spec_rejects
+#print axioms Prysm.StatusV2.SszValue.toValue
+#print axioms Prysm.StatusV2.SszValue.toValue.eq_1
+#print axioms Prysm.StatusV2.SszValue.toValue_fits
+#print axioms Prysm.StatusV2.SszValue.toValue_fits_checker
+#print axioms Prysm.StatusV2.SszValue.toValue_injective
+#print axioms Prysm.StatusV2.SszValue.toValue_surjective'
+#print axioms Prysm.StatusV2.SszValue.toValue_surjective_checker
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.block
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.dataLabels
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.dataLabels.eq_1
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.frame_rest
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.frame_rest._proof_1
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.frame_rest._proof_2
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.frame_rest.eq_1
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.host
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.host._proof_1
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.host_program_eq
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.initial_state
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.initial_state.eq_1
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.label_bump_pointer
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.label_write_barrier
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.labels_fresh_at_257
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.labels_fresh_at_320
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.labels_fresh_at_383
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.labels_fresh_at_389
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.labels_fresh_at_9
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.lift_heap
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.mem
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.placed_at_257
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.placed_at_320
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.placed_at_383
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.placed_at_389
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.placed_at_9
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.program
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.program.eq_1
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.program_length
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.runs
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.zero_word_bytes
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeAccept.zeros
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.block
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.frame_rest
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.frame_rest.eq_1
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.host
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.host._proof_1
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.initial_state
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.initial_state.eq_1
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.label_err_size
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.labels_fresh_at_1
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.mem
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.placed_at_1
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.program
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.program.eq_1
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.program_length
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.runs
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.word_bytes
+#print axioms Prysm.StatusV2.Witness.GeneratedDecodeRejectSize.zeros
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.block
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.host
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.host._proof_1
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.initial_state
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.initial_state.eq_1
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.labels_fresh_at_0
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.labels_fresh_copy_model
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.mem
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.placed_at_0
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.placed_copy_model
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.program
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.program.eq_1
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.program_length
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.runs_empty
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.runs_prefix
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.word_bytes
+#print axioms Prysm.StatusV2.Witness.GeneratedEncodeFastPath.zeros
+#print axioms Prysm.StatusV2.checkerDesc
+#print axioms Prysm.StatusV2.checkerDesc.eq_1
+#print axioms Prysm.StatusV2.checker_wellFormed
+#print axioms Prysm.StatusV2.desc
+#print axioms Prysm.StatusV2.desc.eq_1
+#print axioms Prysm.StatusV2.desc_deserialize_checker
+#print axioms Prysm.StatusV2.desc_fixedSize
+#print axioms Prysm.StatusV2.desc_kinds
+#print axioms Prysm.StatusV2.desc_serialize_checker
+#print axioms Prysm.StatusV2.desc_wellFormed
