@@ -1,6 +1,10 @@
-import Codec.Kind.EncodeFastPathAnyFrame
-import Codec.Kind.DecodeAcceptNestedAnyFrame
-import Runtime.Contracts
+module
+
+public import Codec.Kind.EncodeFastPathAnyFrame
+public import Codec.Kind.DecodeAcceptNestedAnyFrame
+public import Runtime.Contracts
+
+@[expose] public section
 
 /-!
 # Statement kinds for encoder fast-path theorems with nested Checkpoint fields, any frame

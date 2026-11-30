@@ -1,10 +1,14 @@
-import Codec.Kind.EncodeFastPathAnyFrame
-import Codec.EncodeFrameTest
-import Codec.Kind.EncodeFastPathNestedAnyFrame
-import Codec.EncodeNestedCheckpoint
-import Prysm.Checkpoint.Code
-import Prysm.Checkpoint.FunctionSpecsAsNestedField
-import Prysm.AttestationData.Code
+module
+
+public import Codec.Kind.EncodeFastPathAnyFrame
+public import Codec.EncodeFrameTest
+public import Codec.Kind.EncodeFastPathNestedAnyFrame
+public import Codec.EncodeNestedCheckpoint
+public import Prysm.Checkpoint.Code
+public import Prysm.Checkpoint.FunctionSpecsAsNestedField
+public import Prysm.AttestationData.Code
+
+@[expose] public section
 
 /-!
 # Fast path (`encoder --fast-path`): encoder fast path of `(*v1alpha1.AttestationData).MarshalSSZTo`

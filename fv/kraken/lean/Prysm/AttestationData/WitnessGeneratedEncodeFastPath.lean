@@ -1,5 +1,9 @@
-import Prysm.AttestationData.GeneratedEncodeFastPath
-import Prysm.AttestationData.WitnessEncodeFastPath
+module
+
+public import Prysm.AttestationData.GeneratedEncodeFastPath
+public import Prysm.AttestationData.WitnessEncodeFastPath
+
+@[expose] public section
 
 /-!
 # Witness of `Encode.generated_fast` (generated encoder fast path)

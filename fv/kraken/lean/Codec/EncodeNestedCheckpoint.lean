@@ -1,5 +1,9 @@
-import Codec.EncodeSteps
-import Codec.EncodeFieldHelpers
+module
+
+public import Codec.EncodeSteps
+public import Codec.EncodeFieldHelpers
+
+@[expose] public section
 
 /-!
 # The nested Checkpoint field of an encoder fast path
