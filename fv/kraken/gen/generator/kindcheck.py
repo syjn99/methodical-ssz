@@ -10,7 +10,7 @@ usage: kindcheck.py <generated.lean>...      exit 0 = every file passes, 1 = a f
 
 The rule numbers are labels. The error messages and the tests use them.
 Checks, per file (text only):
- 2. Top-level lines are only: import, open, variable, namespace, end, set_option … in, theorem, doc or
+ 2. Top-level lines are only: module, @[expose] public section, import, open, variable, namespace, end, set_option … in, theorem, doc or
     plain comments, blank lines and indented continuation lines. No def / abbrev / notation / macro /
     axiom / instance / attribute etc. (a local definition could shadow the kind name).
  3. No `sorry`, `admit`, `native_decide`, `bv_decide`, `axiom` token anywhere.
@@ -35,21 +35,24 @@ Checks, per file (text only):
         @Codec.bytesDecodeSegmentKindWindow h n C Reg64.rY j1 jm e dR dB dS fP fL fC src
         @Codec.bytesDecodeSegmentOffsetZeroKindWindow h n C Reg64.rY j1 jm e dR dB dS fP fL fC
         @Codec.bytesDecodeInlineSegmentKindWindow h C Reg64.rX Reg64.rB j1 jc e dR dB fP fL fC src
+        @Codec.nestedCheckpointDecodeKindWindow h C "fn" j1 jc j3 dR fP dB src dC   fn the Checkpoint decoder (NESTED_CALLEES)
     (n = 32 | 48 | 96 | 20; rY one of rax, rcx, rdx, rsi, rdi; rX = rdx and rB one of rsi, rbx (the 4-byte inline copy);
     registers `Reg64.<one of the 16>`; Int64 literals n or (-n)).
     10b. The proof of `t` (comments and string literals removed) uses the lemma of its kind
          (`step_move_register`, `step_load_value`, …, `call_decode_segment_window`, `bytes_decode_segment_window`,
-         `bytes_decode_segment_offset_zero_window`, `bytes_decode_inline_segment_window`) and no other step lemma: a theorem whose proof and kind name
+         `bytes_decode_segment_offset_zero_window`, `bytes_decode_inline_segment_window`, `nested_checkpoint_decode_window`) and no other step lemma: a theorem whose proof and kind name
          different lemmas fails.
     10c. A step file carries exactly one line `FIELDS-JSON: [{"field": F, "theorems": [...]}, …]`: every theorem with
          a step kind is listed in exactly one field, every listed theorem is in the file, a field has at most one block
-         theorem (`<p>_F_call` with `callDecodeSegmentKindWindow`, or `<p>_F_seg` with a byte kind).
+         theorem (`<p>_F_call` with `callDecodeSegmentKindWindow`, `<p>_F_segment` with a byte kind, or `<p>_F_nested` with
+         `nestedCheckpointDecodeKindWindow`).
 11. A file with a step kind carries exactly one coverage header `step coverage: n of m fields`
     with n = m = the number of fields of FIELDS-JSON (a dropped header or field hides dropped fields).
 12. whole-accept (`generator.py decoder --whole-accept`): a whole-accept file is checked in two parts. The text before the
     whole-accept block (`/-! Whole accept (`decoder --whole-accept`…`) by rules 2-11 as a step file; the whole-accept part by
     rule 12 (12b the exact theorem list, one field theorem per field block, with the kinds decodeHeadKindAnyFrame / decodeFieldKindAnyFrame /
-    decodeEpilogueKindAnyFrame / decodeAcceptKindAnyFrame / decodeRejectKindAnyFrame; 12c the kind parameters `L`, `fields`,
+    decodeEpilogueKindAnyFrame / decodeAcceptKindAnyFrame / decodeRejectKindAnyFrame, or their `Nested` forms of
+    `lean/Codec/Kind/DecodeAcceptNestedAnyFrame.lean` for a type with a nested Checkpoint field; 12c the kind parameters `L`, `fields`,
     boundary `pc` / `done` and the reject size RECOMPUTED from the `.S` and the IR named in the header (sha256 checked);
     12d the accept proof chains every theorem). See the section `Rule 12`.
     A file with a whole-accept kind and no whole-accept block fails (rule 12: 0 whole-accept blocks).
@@ -84,6 +87,8 @@ DECL = re.compile(r"^(?:private |protected |noncomputable )*(?:theorem|lemma|def
 
 CALLEES = tuple(f'"github.com_OffchainLabs_prysm_v7_consensus_types_primitives.{n}.UnmarshalSSZ"'
                 for n in ("Slot", "CommitteeIndex", "ValidatorIndex", "Epoch"))
+# the nested container callees with a proved function specification (`Codec.NestedCheckpointCalleeAccept`)
+NESTED_CALLEES = ('"github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Checkpoint.UnmarshalSSZ"',)
 INT = r"(?:0|[1-9][0-9]*|\(-[1-9][0-9]*\))"  # an Int64 literal as the generator writes it
 STEP_REGISTERS = r"Reg64\.(?:rax|rbx|rcx|rdx|rsi|rdi|rsp|rbp|r8|r9|r10|r11|r12|r13|r14|r15)"
 STEP_RECEIVER_REGISTERS = r"Reg64\.(?:rax|rcx|rdx|rsi|rdi)"
@@ -110,15 +115,16 @@ STEP_KINDS = {
     "bytesDecodeSegmentKindWindow": ("SIZE {C} STEP_RECEIVER_REGISTERS NAT NAT NAT INT INT INT INT INT INT INT", "Codec", "bytes_decode_segment_window"),
     "bytesDecodeSegmentOffsetZeroKindWindow": ("SIZE {C} STEP_RECEIVER_REGISTERS NAT NAT NAT INT INT INT INT INT INT", "Codec", "bytes_decode_segment_offset_zero_window"),
     "bytesDecodeInlineSegmentKindWindow": ("{C} STEP_INLINE_RECEIVER STEP_INLINE_BUFFER NAT NAT NAT INT INT INT INT INT INT", "Codec", "bytes_decode_inline_segment_window"),
+    "nestedCheckpointDecodeKindWindow": ("{C} LBL NAT NAT NAT INT INT INT INT INT", "Codec", "nested_checkpoint_decode_window"),
 }
 STEP_LEMMAS = {v[2]: v[1] for v in STEP_KINDS.values()}   # lemma -> namespace
 STEP_BLOCK = {"callDecodeSegmentKindWindow": "call", "bytesDecodeSegmentKindWindow": "segment", "bytesDecodeSegmentOffsetZeroKindWindow": "segment",
-              "bytesDecodeInlineSegmentKindWindow": "segment"}
+              "bytesDecodeInlineSegmentKindWindow": "segment", "nestedCheckpointDecodeKindWindow": "nested"}
 LBL = r'"[^"\\\s]+"'
 COVER = re.compile(r"step coverage: (\d+) of (\d+) fields")
 SIZE = r"(?:32|48|96|20)"  # the sizes of the hypothesis `hn` of the byte segment lemmas
 
-TOP_OK = re.compile(r"^(import |open |variable |namespace |end\b|set_option \S+ \S+ in$|theorem |/-|--|$|\s)")
+TOP_OK = re.compile(r"^(module$|@\[expose\] public section$|(public )?import |open |variable |namespace |end\b|set_option \S+ \S+ in$|theorem |/-|--|$|\s)")
 BANNED = re.compile(r"\b(sorry|admit|native_decide|bv_decide|axiom)\b")
 THM = re.compile(r"^theorem (\S+)")
 HK = re.compile(r"\(hk : (\S+)\.IsInfixAt Host\.prog k\)")
@@ -214,6 +220,9 @@ def check_text(text):
             elif kn == "callDecodeSegmentKindWindow" and step_match.group(3).split(" ")[1] not in CALLEES:
                 errs.append(f"{t}_kind: callee {step_match.group(3).split(' ')[1]} has no proved accept spec (allowed: Slot, "
                             f"CommitteeIndex, ValidatorIndex, Epoch of consensus-types/primitives)")
+            elif kn == "nestedCheckpointDecodeKindWindow" and step_match.group(3).split(" ")[1] not in NESTED_CALLEES:
+                errs.append(f"{t}_kind: nested callee {step_match.group(3).split(' ')[1]} has no proved function specification "
+                            f"(allowed: Checkpoint of proto/prysm/v1alpha1)")
             # rule 10b: the proof uses the lemma of the kind and no other step lemma
             proof = strip_strings(strip_comments("\n".join(lines[i:j]).split(":= by", 1)[-1]))
             used = {x for x, xns in STEP_LEMMAS.items() if re.search(rf"\b{xns}\.{x}\b", proof)}
@@ -288,7 +297,8 @@ def main(files):
     for f in files:
         text = pathlib.Path(f).read_text().replace("\ntheorem _root_.", "\ntheorem ")
         whole_accept_part = WHOLE_ACCEPT_MARK in text or "WHOLE-ACCEPT-JSON" in text or any(f"@Codec.{k} " in text for k in (
-            "decodeHeadKindAnyFrame", "decodeFieldKindAnyFrame", "decodeEpilogueKindAnyFrame", "decodeAcceptKindAnyFrame", "decodeRejectKindAnyFrame"))
+            "decodeHeadKindAnyFrame", "decodeFieldKindAnyFrame", "decodeEpilogueKindAnyFrame", "decodeAcceptKindAnyFrame", "decodeRejectKindAnyFrame",
+            *WHOLE_ACCEPT_NESTED_KINDS.values()))
         fast_path_file = "FAST-PATH-JSON" in text or any(f"@Codec.{k} " in text for k in FAST_PATH_KINDS)
         if fast_path_file:
             # rule 13: a fast-path file is checked by rule 13 only; a whole-accept kind in it fails
@@ -423,6 +433,13 @@ STEP_INLINE_KIND = ("@Codec.bytesDecodeInlineSegmentKindWindow h Prysm.PendingPa
 STEP_INLINE_KINDS = dict(STEP_TEST_KINDS, pending_partial_withdrawal_step_Ver_segment=STEP_INLINE_KIND)
 STEP_INLINE_FIELDS = STEP_TEST_FIELDS + [("Ver", ["pending_partial_withdrawal_step_Ver_segment"])]
 GOOD_INLINE_STEPS = step_text(fields=STEP_INLINE_FIELDS, kinds=STEP_INLINE_KINDS)
+# a step file with a fifth field decoded by the nested Checkpoint block (`nestedCheckpointDecodeKindWindow`)
+STEP_NESTED_KIND = ('@Codec.nestedCheckpointDecodeKindWindow h Prysm.PendingPartialWithdrawal.Code.unmarshalSSZ '
+                    '"github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Checkpoint.UnmarshalSSZ" 158 178 208 128 48 136 48 152',
+                    "nested_checkpoint_decode_window _ _ _ _ _ _ _ _ _ _ _ _ (k + 158) (k + 171) (k + 208) (k + 171) (k + 178) hqA heA hqB heB hjl hls hjc hB hl")
+STEP_NESTED_KINDS = dict(STEP_TEST_KINDS, pending_partial_withdrawal_step_Src_nested=STEP_NESTED_KIND)
+STEP_NESTED_FIELDS = STEP_TEST_FIELDS + [("Src", ["pending_partial_withdrawal_step_Src_nested"])]
+GOOD_NESTED_STEPS = step_text(fields=STEP_NESTED_FIELDS, kinds=STEP_NESTED_KINDS)
 
 
 def step_cases():
@@ -437,6 +454,12 @@ def step_cases():
         old = f"  with_reducible exact {STEP_LEMMAS[STEP_TEST_KINDS[t][1].split()[0]]}.{STEP_TEST_KINDS[t][1]}\n"
         assert GOOD_STEPS.count(old) == 1, t
         return GOOD_STEPS.replace(old, new)
+    def nchg(old, new, where=0):
+        """GOOD_NESTED_STEPS with the nested kind line (where 0) or its proof line (where 1) changed."""
+        t = STEP_NESTED_KIND[where]
+        assert t.count(old) == 1, old
+        return GOOD_NESTED_STEPS.replace(t, t.replace(old, new))
+
     def ichg(old, new, where=0):
         """GOOD_INLINE_STEPS with the inline kind line (where 0) or its proof line (where 1) changed."""
         t = STEP_INLINE_KIND[where]
@@ -472,6 +495,12 @@ def step_cases():
         ("step_inline_lemma_mismatch", ichg("bytes_decode_inline_segment_window Reg64.rdx Reg64.rbx Reg64.rsi rfl (Or.inr ⟨rfl, rfl⟩)",
                                             "bytes_decode_segment_window 32 (Or.inl rfl) Reg64.rdx Reg64.rax (Or.inl rfl) (Or.inl rfl)", 1), False),
         ("step_inline_name_not_segment", GOOD_INLINE_STEPS.replace("pending_partial_withdrawal_step_Ver_segment", "pending_partial_withdrawal_step_Ver_inline"), False),
+        ("step_nested_good", GOOD_NESTED_STEPS, True),
+        ("step_nested_callee_primitive", nchg("proto_prysm_v1alpha1.Checkpoint", "consensus_types_primitives.Epoch"), False),
+        ("step_nested_missing_offset", nchg(" 48 152", " 48"), False),
+        ("step_nested_lemma_mismatch", nchg("nested_checkpoint_decode_window _ _ _ _ _ _ _ _ _ _ _ _",
+                                            "call_decode_segment_window _ _ _", 1), False),
+        ("step_nested_name_not_nested", GOOD_NESTED_STEPS.replace("pending_partial_withdrawal_step_Src_nested", "pending_partial_withdrawal_step_Src_call"), False),
         ("step_segz_with_src", kchg("pending_partial_withdrawal_step_Sig_segment", STEP_TEST_KINDS["pending_partial_withdrawal_step_Sig_segment"][0] + " 0"), False),
         ("step_lemma_kind_mismatch", pchg("Prysm.PendingPartialWithdrawal.Decode.generated_step_directive_50", "  with_reducible exact Codec.step_load_value Reg64.r8 Reg64.rbx 8 _ (k + 50) (k + 51) hq he hend\n"), False),
         ("step_lemma_only_in_string", pchg("Prysm.PendingPartialWithdrawal.Decode.generated_step_directive_50", '  have x := "Codec.step_load_bytes "\n  with_reducible exact foo\n'), False),
@@ -537,6 +566,16 @@ WHOLE_ACCEPT_HDR = re.compile(r"Generated by `gen/generator/generator\.py decode
                     r"\(sha256 `([0-9a-f]{64})`, type `([^`]+)`\)")
 
 
+# the nested Checkpoint decoder: its callee label, the `abi.Type` word of `runtime.newobject`, and its own callee
+WHOLE_ACCEPT_NESTED_FN = "github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Checkpoint.UnmarshalSSZ"
+WHOLE_ACCEPT_NESTED_TYPE = "lea type__+1289312(%rip),%rax"
+WHOLE_ACCEPT_NESTED_CONST = ["Prysm.Checkpoint.Code.unmarshalSSZ", "Prysm.Epoch.Code.unmarshalSSZ"]
+# the kinds of a decoder with a nested Checkpoint field
+WHOLE_ACCEPT_NESTED_KINDS = {"decodeHeadKindAnyFrame": "decodeHeadNestedKindAnyFrame", "decodeFieldKindAnyFrame": "decodeFieldNestedKindAnyFrame",
+                             "decodeEpilogueKindAnyFrame": "decodeEpilogueNestedKindAnyFrame", "decodeAcceptKindAnyFrame": "decodeAcceptNestedKindAnyFrame",
+                             "decodeRejectKindAnyFrame": "decodeRejectKindAnyFrame"}
+
+
 class WholeAcceptMismatch(Exception):
     pass
 
@@ -563,6 +602,11 @@ def whole_accept_ir(ir_text, tname):
                 and v.get("name") in WHOLE_ACCEPT_CONST and v.get("pkg", "").endswith("/consensus-types/primitives") \
                 and (v.get("underlying") or {}).get("k") == "uint" and (v.get("underlying") or {}).get("bits") == 64:
             kd, cal = ".uint64", v["name"]
+        elif v.get("k") == "pointer" and (v.get("deleg") or {}).get("unmarshaler") and v.get("fixed_size") == 40 \
+                and (v.get("delegated_to") or {}).get("k") == "container" and (v.get("delegated_to") or {}).get("name") == "Checkpoint" \
+                and (v.get("delegated_to") or {}).get("pkg", "").endswith("/proto/prysm/v1alpha1") and v.get("go_type") == "*Checkpoint" \
+                and not v.get("variable"):
+            kd, cal = ".checkpoint", WHOLE_ACCEPT_NESTED_FN
         else:
             raise WholeAcceptMismatch(f"field {f['key']}: IR kind {v.get('k')} ({v.get('go_type')}) is not a whole-accept field kind")
         out.append((f["key"], kd, cal, so, goff.get(f["key"])))
@@ -584,10 +628,11 @@ def whole_accept_expect(dirs, fields, sz):
     frame = F + 8
     st = fields[0][4] == 8
     so, go = 0, 8 if st else 0
+    nested = any(kd == ".checkpoint" for (_, kd, _, _, _) in fields)
     for (n_, kd, cal, s_, g_) in fields:
         if s_ != so or g_ != go:
             raise WholeAcceptMismatch(f"field {n_}: IR SSZ / Go offsets {s_} / {g_}, kind running sums {so} / {go}")
-        so += int(kd.split()[1]) if kd.startswith(".bytes") else 8
+        so += int(kd.split()[1]) if kd.startswith(".bytes") else (40 if kd == ".checkpoint" else 8)
         go += 24 if kd.startswith(".bytes") else 8
     home = {"rax": 8, "rbx": 16, "rdi": 32}
     spills = {16: "rbx"}
@@ -605,6 +650,7 @@ def whole_accept_expect(dirs, fields, sz):
     written, callees, events = {}, [], {}
     n_ms = n_cp = 0   # makeslice calls; byte copies (a memmove call, or the 32-bit store `mov %eT,(%rax)` of a 4-byte field)
     last_call = None
+    last_nested = None
     has_rt = has_call = False
     prev = None
     seen = set()
@@ -652,6 +698,22 @@ def whole_accept_expect(dirs, fields, sz):
                 n_ms += 1
             elif fn == "runtime.memmove":
                 n_cp += 1
+            elif fn == "runtime.newobject":
+                # only the type word of the nested Checkpoint (the `lea` before the call)
+                if not nested or path[-2:-1] != [WHOLE_ACCEPT_NESTED_TYPE]:
+                    raise WholeAcceptMismatch(f"accept path: `callq runtime.newobject` after `{path[-2:-1]}`")
+                has_rt = True
+            elif fn == WHOLE_ACCEPT_NESTED_FN:
+                has_call = True
+                for c in WHOLE_ACCEPT_NESTED_CONST:
+                    if c not in callees:
+                        callees.append(c)
+                R["rax"] = R["rbx"] = ("zero",)
+                todo = [k for k, f in enumerate(fields) if f[1] == ".checkpoint" and k not in events]
+                if not todo:
+                    raise WholeAcceptMismatch(f"accept path: call {fn} without an open nested field")
+                pend_call = todo[0]
+                last_nested = (todo[0], i)
             elif fn.startswith(WHOLE_ACCEPT_PRIM) and fn.endswith(".UnmarshalSSZ") and fn[len(WHOLE_ACCEPT_PRIM):-13] in WHOLE_ACCEPT_CONST:
                 has_call = True
                 c = WHOLE_ACCEPT_CONST[fn[len(WHOLE_ACCEPT_PRIM):-13]]
@@ -715,6 +777,9 @@ def whole_accept_expect(dirs, fields, sz):
     cuts = [0] + [k + 1 for k in range(len(fields) - 1)
                   if not (whole_accept_live(path[epos[k]:]) & edrv[k])] + [len(fields)]
     blocks = list(zip(cuts, cuts[1:]))
+    if nested:
+        return whole_accept_expect_nested(fields, sz, frame, st, spills, written, callees, has_call, last_call, last_nested,
+                                          pcs, blocks)
     # the layout by the rules of the whole-accept lemmas
     stack = [("at", -8)] + [("at", o) for o in sorted(spills)]
     area = [0] if has_rt and not has_call else ([0, 8, 16] if has_rt else [8])
@@ -736,6 +801,50 @@ def whole_accept_expect(dirs, fields, sz):
     L = (f"(Codec.DecoderFrameLayout.mk [{', '.join(callees)}] {len(stack)} [{', '.join(lens)}] [{', '.join(pre)}] ({rt}) "
          f"{frame + 8 if has_call else 0} {'true' if st else 'false'} {exs} [{', '.join(post)}] {frame})")
     return dict(L=L, fields="[" + ", ".join(f[1] for f in fields) + "]", pcs=pcs, sz=sz, blocks=blocks)
+
+
+def whole_accept_expect_nested(fields, sz, frame, st, spills, written, callees, has_call, last_call, last_nested, pcs, blocks):
+    """The layout of a decoder with nested Checkpoint fields (`decodeAcceptNestedKindAnyFrame`): the low stack holds the nested
+    callee frame (`S + 96` bytes), the guard addend is frame + 8 + 96. The last callee call must be a nested one; then the
+    final words at sp, sp + 8 and sp + 16 are its object pointer, the input address of its epoch and an 8-byte existential."""
+    if not has_call or last_nested is None or last_nested[1] != last_call:
+        raise WholeAcceptMismatch("nested layout: the last call on the accept path is not a nested Checkpoint call")
+    sl = lambda c, v: (".low " + v) if c[0] == "lo" else f".at ({'.above' if c[1] > 0 else '.below'} {abs(c[1])}) {v}"
+    stack = [("at", -8)] + [("at", o) for o in sorted(spills)] + [("at", -frame + a) for a in (0, 8, 16)]
+    stack += [("at", -frame + o) for o in sorted(written)] + [("at", -(frame + 8)), ("lo",)]
+    pre = [sl(c, f"(.original {k})") for k, c in enumerate(stack)]
+    lens = [f"({k}, 8)" for k, c in enumerate(stack) if c != ("lo",)]
+    rt = f"some ⟨true, 96, {len(stack) - 1}, {frame + 8 + 96}⟩"
+    # pointer existentials in field order: one per byte field, two per nested field (object, root)
+    ptr, k_last = 0, last_nested[0]
+    for k, f in enumerate(fields[:k_last]):
+        ptr += 1 if f[1].startswith(".bytes") else (2 if f[1] == ".checkpoint" else 0)
+    post = [sl(("at", -8), "(.reg .rbp)")] + [sl(("at", o), f"(.reg .{spills[o]})") for o in sorted(spills)]
+    post += [sl(("at", -frame), f"(.ptr {ptr})"), sl(("at", -frame + 8), f"(.bufferAddress {fields[k_last][3]})"),
+             sl(("at", -frame + 16), "(.existential 0)")]
+    for o in sorted(written):
+        v = written[o]
+        post.append(sl(("at", -frame + o), ".zero" if v == ("zero",) else f"(.ptr {whole_accept_ptr_index(fields, v[1])})"))
+    post += [sl(("at", -(frame + 8)), f"(.ret {last_call + 1})"), sl(("lo",), "(.existential 1)")]
+    L = (f"(Codec.DecoderFrameLayout.mk [{', '.join(callees)}] {len(stack)} [{', '.join(lens)}] [{', '.join(pre)}] ({rt}) "
+         f"{frame + 8 + 96} {'true' if st else 'false'} [.fixed 8, .low] [{', '.join(post)}] {frame})")
+    flat = {".uint64": ".flat .uint64", ".checkpoint": ".checkpoint"}
+    F = "[" + ", ".join(flat.get(f[1], f".flat ({f[1]})") for f in fields) + "]"
+    return dict(L=L, fields=F, pcs=pcs, sz=sz, blocks=blocks, nested=True)
+
+
+def whole_accept_ptr_index(fields, n_ms):
+    """The pointer existential of the `n_ms`-th makeslice (byte field) in a nested layout: byte fields count one, nested fields two."""
+    ptr, seen = 0, 0
+    for f in fields:
+        if f[1].startswith(".bytes"):
+            if seen == n_ms:
+                return ptr
+            seen += 1
+            ptr += 1
+        elif f[1] == ".checkpoint":
+            ptr += 2
+    raise WholeAcceptMismatch(f"nested layout: no byte field for slice pointer {n_ms}")
 
 
 WHOLE_ACCEPT_R32 = {"eax": "rax", "ebx": "rbx", "ecx": "rcx", "edx": "rdx", "esi": "rsi", "edi": "rdi", "r8d": "r8", "r9d": "r9",
@@ -910,6 +1019,8 @@ def check_whole_accept(text, kr=None, expect=None):
     fname = {(f"{P}_field_{b}" if b == a + 1 else f"{P}_fields_{a + 1}_{b}"): (a, b) for a, b in blocks}
     kinds = [(f"{P}_head", "decodeHeadKindAnyFrame", 1), *[(t, "decodeFieldKindAnyFrame", 2) for t in fname],
              (f"{P}_epilogue", "decodeEpilogueKindAnyFrame", 1), (f"{P}_accept", "decodeAcceptKindAnyFrame", 0), (f"{P}_reject", "decodeRejectKindAnyFrame", None)]
+    if expect.get("nested"):
+        kinds = [(t, WHOLE_ACCEPT_NESTED_KINDS[kn], nd) for t, kn, nd in kinds]
     want = [x for t, _, _ in kinds for x in (t, t + "_kind")]
     if names != want:
         return errs + [f"rule 12b: whole-accept theorems {names}, expected {want}"], info
@@ -954,7 +1065,7 @@ def check_whole_accept(text, kr=None, expect=None):
         if rest:
             errs.append(f"rule 12b: {t}_kind: extra parameters `{rest[:60]}`")
         exp = {"decodeHeadKindAnyFrame": [0], "decodeFieldKindAnyFrame": list(fname.get(t, ())), "decodeEpilogueKindAnyFrame": [n],
-               "decodeAcceptKindAnyFrame": []}[kn]
+               "decodeAcceptKindAnyFrame": []}[{v: k for k, v in WHOLE_ACCEPT_NESTED_KINDS.items()}.get(kn, kn)]
         for dd, b in zip(ds, exp):
             if dd != (expect["pcs"][b], b):
                 errs.append(f"rule 12c: {t}_kind: boundary state (pc, done) = {dd}, recomputed {(expect['pcs'][b], b)}")
@@ -1149,6 +1260,53 @@ def whole_accept_selftest():
         errs, _ = check_whole_accept(text)
         if (not errs) != ok:
             bad.append((cid, errs[:2]))
+    # the committed generated file of AttestationData (nested Checkpoint fields) passes; mutants fail
+    ad = (KR / "lean/Prysm/AttestationData/GeneratedDecodeAccept.lean").read_text()
+    ad_l = "(some ⟨true, 96, 9, 224⟩) 224 true [.fixed 8, .low]"
+    assert ad.count(ad_l) == 8, "AttestationData layout text"
+    for cid, text, ok in (("whole_accept_nested_committed", ad, True),
+                          ("whole_accept_nested_flat_kind", ad.replace("@Codec.decodeAcceptNestedKindAnyFrame h", "@Codec.decodeAcceptKindAnyFrame h"), False),
+                          ("whole_accept_nested_low_extra", ad.replace(ad_l, "(some ⟨true, 8, 9, 136⟩) 128 true [.fixed 8, .low]"), False),
+                          ("whole_accept_nested_guard", ad.replace(ad_l, "(some ⟨true, 96, 9, 224⟩) 128 true [.fixed 8, .low]"), False),
+                          ("whole_accept_nested_post_buffer", ad.replace("(.bufferAddress 88)", "(.bufferAddress 48)"), False),
+                          ("whole_accept_nested_post_ptr", ad.replace(".at (.below 120) (.ptr 3), .at (.below 112) (.bufferAddress 88)",
+                                                                      ".at (.below 120) (.ptr 1), .at (.below 112) (.bufferAddress 88)"), False),
+                          ("whole_accept_nested_post_existential", ad.replace(".at (.below 120) (.ptr 3), .at (.below 112) (.bufferAddress 88)",
+                                                                              ".at (.below 120) (.ptr 3), .at (.below 112) (.existential 0)"), False),
+                          ("whole_accept_nested_field_flat", ad.replace(".checkpoint, .checkpoint]", ".checkpoint, .flat .uint64]"), False),
+                          ("whole_accept_nested_callee_dropped", ad.replace(", Prysm.Checkpoint.Code.unmarshalSSZ, Prysm.Epoch.Code.unmarshalSSZ]",
+                                                                            ", Prysm.Checkpoint.Code.unmarshalSSZ]"), False),
+                          ("whole_accept_nested_pc", ad.replace("⟨173, 4, ", "⟨172, 4, "), False)):
+        n += 1
+        errs, _ = check_whole_accept(text)
+        if (not errs) != ok:
+            bad.append((cid, errs[:2]))
+    # the AttestationData layout, transcribed by hand from the frame of `Prysm.AttestationData.Decode.accept`
+    # (lean/Prysm/AttestationData/DecodeAccept.lean): spills, three argument words, the root pointer save at rsp - 16, the
+    # return slot, `S + 96` low bytes; after the Target block: its object pointer, `rbx + 88`, one unknown word
+    n += 1
+    sp, sraw, iraw = whole_accept_inputs("AttestationData", "link-set")
+    fields, sz = whole_accept_ir(iraw.decode(), "v1alpha1.AttestationData")
+    E = whole_accept_expect([l.strip() for l in sraw.decode("ascii").split("\n") if l.strip()], fields, sz)
+    hand = ("(Codec.DecoderFrameLayout.mk [Prysm.Slot.Code.unmarshalSSZ, Prysm.CommitteeIndex.Code.unmarshalSSZ, Prysm.Checkpoint.Code.unmarshalSSZ, "
+            "Prysm.Epoch.Code.unmarshalSSZ] 10 [(0, 8), (1, 8), (2, 8), (3, 8), (4, 8), (5, 8), (6, 8), (7, 8), (8, 8)] [.at (.below 8) (.original 0), "
+            ".at (.above 8) (.original 1), .at (.above 16) (.original 2), .at (.above 32) (.original 3), .at (.below 120) (.original 4), "
+            ".at (.below 112) (.original 5), .at (.below 104) (.original 6), .at (.below 16) (.original 7), .at (.below 128) (.original 8), "
+            ".low (.original 9)] (some ⟨true, 96, 9, 224⟩) 224 true [.fixed 8, .low] [.at (.below 8) (.reg .rbp), .at (.above 8) (.reg .rax), "
+            ".at (.above 16) (.reg .rbx), .at (.above 32) (.reg .rdi), .at (.below 120) (.ptr 3), .at (.below 112) (.bufferAddress 88), "
+            ".at (.below 104) (.existential 0), .at (.below 16) (.ptr 0), .at (.below 128) (.ret 193), .low (.existential 1)] 120)")
+    if " ".join(E["L"].split()) != hand or E["fields"] != "[.flat .uint64, .flat .uint64, .flat (.bytes 32), .checkpoint, .checkpoint]":
+        bad.append(("whole_accept_recompute_AttestationData", E["L"], E["fields"]))
+    # the code mutated: the Target callee replaced by the Epoch decoder -> the recomputation refuses
+    n += 1
+    try:
+        dirs = [l.strip() for l in sraw.decode("ascii").split("\n") if l.strip()]
+        k = [x for x, d in enumerate(dirs) if d.endswith("Checkpoint.UnmarshalSSZ")][-1]
+        dirs[k] = "callq github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Epoch.UnmarshalSSZ"
+        whole_accept_expect(dirs, fields, sz)
+        bad.append(("whole_accept_code_nested_callee_mutant", "not refused"))
+    except WholeAcceptMismatch:
+        pass
     # an IR mutant: VoluntaryExit ValidatorIndex Go offset 24 (code 16) -> the recomputation refuses
     sp, sraw, iraw = whole_accept_inputs("VoluntaryExit", "link-set")
     d = json.loads(iraw)
@@ -1197,7 +1355,10 @@ def whole_accept_selftest():
 #       layout of FAST_PATH_HAND is named); no banned token (rule 3, comments and strings removed); the theorems are exactly
 #       P_head, P_field_0 … P_field_(n-1), P_epilogue, P_fast, each followed by its `_kind` (encHeadKindAnyFrame / encFieldKindAnyFrame /
 #       encEpilogueKindAnyFrame / encFastPathKindAnyFrame), and optionally P_fast_statement_tie; every theorem's `hk` binder names the same code constant C;
-#       `set_option` only `maxHeartbeats 4000000` / `maxRecDepth 100000`; every kind proof is `  intro h; rfl`.
+#       `set_option` only `maxHeartbeats 4000000` / `maxRecDepth 100000` (a file with nested fields: only
+#       FAST_PATH_NESTED_OPTION); every kind proof is `  intro h; rfl`.
+#       Nested fields (FAST-PATH-JSON field kind `n`): one `def <P>_layout : EncoderNestedFrameLayout where` and the four nested
+#       kinds of `Codec/Kind/EncodeFastPathNestedAnyFrame.lean`; the recomputation must find the same nested fields in the IR.
 #  13c. RECOMPUTATION (an own interpreter, it does not import the generator): from the `.S` and the IR named in
 #       FAST-PATH-JSON (sha256 checked) this program recomputes the fields list, the layout (st, frame, gd, rt, nstk, lens,
 #       pre, exs, post) and every boundary state (pc, done, live registers, stack slots, existential sizes); every
@@ -1219,7 +1380,20 @@ FAST_PATH_HAND = ("Prysm.BeaconBlockHeader.encodeLayout", "Prysm.Eth1Data.encode
 FAST_PATH_VIA = ("Prysm.Checkpoint.Encode.fast_path_kind_tie",)
 FAST_PATH_R64 = "rax rbx rcx rdx rsi rdi rsp rbp r8 r9 r10 r11 r12 r13 r14 r15".split()
 FAST_PATH_R32 = dict(eax="rax", ebx="rbx", ecx="rcx", edx="rdx", esi="rsi", edi="rdi")
+# the 32-bit destination names of `movzbl` and the 8-bit source names of a byte store (the inline copy of a 1-byte field)
+FAST_PATH_R32ZX = dict(FAST_PATH_R32, **{f"r{n}d": f"r{n}" for n in range(8, 16)})
+FAST_PATH_R8 = dict(dict(al="rax", bl="rbx", cl="rcx", dl="rdx", sil="rsi", dil="rdi"), **{f"r{n}b": f"r{n}" for n in range(8, 16)})
 FAST_PATH_LAYF = ("stateWord", "frame", "guardAddend", "callsMemmove", "stackChunkCount", "stackChunkLengths", "pre", "existentials", "post")
+# Nested container fields (rule 13 with the kinds of `Codec/Kind/EncodeFastPathNestedAnyFrame.lean`): an own callee table.
+# Go type name of the nested container -> (callee symbol, code constant, SSZ size, callee frame below its return slot).
+FAST_PATH_NESTED_CALLEES = {"Checkpoint": ("github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Checkpoint.MarshalSSZTo",
+                                           "Prysm.Checkpoint.Code.marshalSSZTo", 40, 120)}
+FAST_PATH_NESTED_KINDS = ("encodeHeadNestedKindAnyFrame", "encodeFieldNestedKindAnyFrame", "encodeEpilogueNestedKindAnyFrame",
+                          "encodeFastPathNestedKindAnyFrame")
+FAST_PATH_NESTED_LAYF = ("callees", "goStart", "frame", "guardAddend", "lowExtra", "stackChunkCount", "stackChunkLengths", "pre",
+                         "existentials", "post")
+# the one option line of a file with nested fields (above each field theorem, with its measured cause in a comment)
+FAST_PATH_NESTED_OPTION = "set_option maxRecDepth 1000 in"
 
 
 class FastPathMismatch(Exception):
@@ -1241,7 +1415,12 @@ def fast_path_ir(ir_text, tname):
         if not f["exported"]:
             continue
         m = re.search(r'ssz-size:"(\d+)"', f["tag"])
-        if m and f["type"] == "[]byte":
+        nt = re.fullmatch(r"\*github\.com/OffchainLabs/prysm/v7/proto/prysm/v1alpha1\.(\w+)", f["type"])
+        if nt and f["size_gc_amd64"] == 8:
+            if nt.group(1) not in FAST_PATH_NESTED_CALLEES:
+                raise FastPathMismatch(f"field {f['name']}: pointer to {nt.group(1)}, not in FAST_PATH_NESTED_CALLEES")
+            fs.append(("n", FAST_PATH_NESTED_CALLEES[nt.group(1)][2], nt.group(1)))
+        elif m and f["type"] == "[]byte":
             fs.append(("b", int(m.group(1))))
         elif not m and f["size_gc_amd64"] == 8:
             fs.append(("u", 8))
@@ -1249,18 +1428,20 @@ def fast_path_ir(ir_text, tname):
             raise FastPathMismatch(f"field {f['name']}: not a byte vector or an 8-byte scalar")
         goffs.append(f["offset_gc_amd64"])
     want = 8 if goffs and goffs[0] == 8 else 0
-    for (k, n), g in zip(fs, goffs):
+    for (k, n, *_), g in zip(fs, goffs):
         if g != want:
             raise FastPathMismatch(f"Go offset {g}, running sum {want}")
         want += 24 if k == "b" else 8
-    return fs, goffs, sum(n for _, n in fs)
+    if len({f[2] for f in fs if f[0] == "n"}) > 1:
+        raise FastPathMismatch("nested fields of more than one callee type")
+    return fs, goffs, sum(f[1] for f in fs)
 
 
 def fast_path_regs_of(text):
-    """64-bit register names in an operand text (32-bit names mapped)."""
+    """64-bit register names in an operand text (32-bit and 8-bit names mapped)."""
     out = []
     for r in re.findall(r"%([a-z0-9]+)", text):
-        r = FAST_PATH_R32.get(r, r)
+        r = FAST_PATH_R32ZX.get(r, FAST_PATH_R8.get(r, r))
         if r in FAST_PATH_R64:
             out.append(r)
     return out
@@ -1289,11 +1470,11 @@ def fast_path_usedef(d):
     dst_is_reg = dst.startswith("%")
     if op == "xor" and src == dst:
         return [], dr, False
-    if op in ("mov", "lea") and dst_is_reg:
+    if op in ("mov", "lea", "movzbl") and dst_is_reg:
         return sr, dr, False
     if op in ("add", "sub") and dst_is_reg:
         return sr + dr, dr, False
-    if op in ("mov", "cmp", "cmpq", "movups"):
+    if op in ("mov", "cmp", "cmpq", "movups", "test"):
         return sr + dr, [], False
     raise FastPathMismatch(f"no use / def rule for `{d}`")
 
@@ -1302,7 +1483,13 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
     """Own interpreter of the fast path. Returns dict(L={field: text}, fields=text, states=[EncodeBoundaryState text], pcs=[...])."""
     lab = {d[:-1]: i for i, d in enumerate(dirs) if d.endswith(":")}
     st = bool(goffs) and goffs[0] == 8
-    soffs = [sum(n for _, n in fs[:i]) for i in range(len(fs))]
+    soffs = [sum(f[1] for f in fs[:i]) for i in range(len(fs))]
+    nested = any(f[0] == "n" for f in fs)
+    leaf = [sum(2 if f[0] == "n" else 1 for f in fs[:i]) for i in range(len(fs))]
+    CAL = FAST_PATH_NESTED_CALLEES[[f for f in fs if f[0] == "n"][0][2]] if nested else None
+    nil_ok, called = [None], [None]
+    # the last length test (field index, immediate, address) and capacity test (field index, compared values, branch)
+    len_test, cap_test = [None], [None]
     if dirs[2] == "cmp 0x10(%r14),%rsp":
         gd, j = 0, 3
     else:
@@ -1355,9 +1542,12 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
 
     def live(p):
         need, wr = [], set()
+        prev = [""]
         for _ in range(3000):
             d = dirs[p]
             u, df, end = fast_path_usedef(d)
+            if nested and d == f"callq {CAL[0]}":
+                u = u + ["rdi"]
             for r in u:
                 if r not in wr and r not in need and r not in ("rsp", "rbp", "r14"):
                     need.append(r)
@@ -1366,8 +1556,12 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
             wr.update(df)
             if d.startswith("jae ") or d.startswith("jmp "):
                 p = lab[d.split()[1]]
+            elif nested and (d.startswith("je ") or (d.startswith("jne ") and prev[0].startswith("cmpq $0x0,"))):
+                p = lab[d.split()[1]]
             else:
                 p += 1
+            if d != "nop":
+                prev[0] = d
         raise FastPathMismatch("liveness")
 
     def snap(p):
@@ -1378,6 +1572,8 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
                 regs.append((r, "." + {"rcv": "receiver"}.get(v, v)))
             elif isinstance(v, tuple) and v[0] == "len":
                 regs.append((r, f".len {v[1]}"))
+            elif nested and v == ("imm", 0):
+                regs.append((r, ".zero"))
             else:
                 raise FastPathMismatch(f"live {r}={v}")
         return p, done[0], regs, {o: list(v) for o, v in M.items()}, scratch[0]
@@ -1403,6 +1599,31 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
             continue
         if d == "pop %rbp":
             break
+        # the inline copy of a 1-byte field: `movzbl` through the field pointer after its length test, byte store into the
+        # output after its capacity test
+        m = re.fullmatch(r"movzbl \(%(\w+)\),%(\w+)", d)
+        if m and m.group(2) in FAST_PATH_R32ZX:
+            i = done[0]
+            if not (i < len(fs) and fs[i] == ("b", 1) and R.get(m.group(1)) == ("fp", i)
+                    and len_test[0] == (i, 1, ("rcv", goffs[i] + 8))):
+                raise FastPathMismatch("8-bit load")
+            R[FAST_PATH_R32ZX[m.group(2)]] = ("fv8", i)
+            pc += 1
+            continue
+        m = re.fullmatch(r"mov %(\w+),(-?0x[0-9a-f]+)?\(%(\w+),%(\w+),1\)", d)
+        if m and m.group(1) in FAST_PATH_R8:
+            i = done[0]
+            vs = [R.get(m.group(3)), R.get(m.group(4))]
+            ln = [v for v in vs if isinstance(v, tuple) and v[0] == "len"]
+            ct = cap_test[0]
+            if not ("ptr" in vs and ln and ln[0][1] + disp(m.group(2)) == soffs[i]
+                    and R.get(FAST_PATH_R8[m.group(1)]) == ("fv8", i) and len_test[0] == (i, 1, ("rcv", goffs[i] + 8))
+                    and ct and ct[0] == i and sorted(map(str, ct[1])) == sorted(map(str, ["cap", ("len", soffs[i] + 1)]))):
+                raise FastPathMismatch("8-bit output store")
+            done[0] += 1
+            pc += 1
+            states.append(snap(pc))
+            continue
         # the inline copy of a 4-byte field: 32-bit load through the field pointer, 32-bit store into the output
         m = re.fullmatch(r"mov \(%(\w+)\),%(e[a-z]{2})", d)
         if m and m.group(2) in FAST_PATH_R32:
@@ -1441,7 +1662,7 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
                 else:
                     sv = M[ad[1]][1]
                     R[dst] = {"rax": "rcv", "rbx": "ptr", "rdi": "cap", "rcx": ("len", 0)}[sv[1]] if sv[0] == "e" else \
-                        ("len", sv[1]) if sv[0] == "len" else ("fv", sv[1]) if sv[0] == "fld" else None
+                        ("len", sv[1]) if sv[0] == "len" else ("fv", sv[2]) if sv[0] == "fld" else None
                     if R[dst] is None:
                         raise FastPathMismatch("stack load")
             pc += 1
@@ -1461,7 +1682,7 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
                     M[off] = [8, ("z", z[1], "lo")]
                     M[off + 8] = [8, ("z", z[1], "hi")]
             M[off][1] = ("e", {"rcv": "rax", "ptr": "rbx", "cap": "rdi"}[v]) if v in ("rcv", "ptr", "cap") else \
-                ("e", "rcx") if v == ("len", 0) else ("len", v[1]) if v[0] == "len" else ("fld", v[1]) if v[0] == "fv" else None
+                ("e", "rcx") if v == ("len", 0) else ("len", v[1]) if v[0] == "len" else ("fld", leaf[v[1]], v[1]) if v[0] == "fv" else None
             if M[off][1] is None:
                 raise FastPathMismatch("stored value")
             pc += 1
@@ -1514,21 +1735,36 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
         m = re.fullmatch(r"mov %(\w+),(-?0x[0-9a-f]+)?\(%(\w+),%(\w+),1\)", d)
         if m:
             i = done[0]
-            vs = [R[m.group(3)], R[m.group(4)]]
+            vs = [R.get(m.group(3)), R.get(m.group(4))]
             ln = [v for v in vs if isinstance(v, tuple) and v[0] == "len"]
-            if not ("ptr" in vs and ln and ln[0][1] + disp(m.group(2)) == soffs[i] and R[m.group(1)] == ("fv", i)):
+            if not ("ptr" in vs and ln and ln[0][1] + disp(m.group(2)) == soffs[i] and R.get(m.group(1)) == ("fv", i)):
                 raise FastPathMismatch("output store")
             done[0] += 1
             pc += 1
             states.append(snap(pc))
             continue
-        m = re.fullmatch(r"cmpq \$0x[0-9a-f]+,(-?0x[0-9a-f]+)?\(%\w+\)", d)
+        m = re.fullmatch(r"cmpq \$0x0,(-?0x[0-9a-f]+)?\(%(\w+)\)", d)
+        if m and nested and done[0] < len(fs) and fs[done[0]][0] == "n":
+            i = done[0]
+            q = pc + 1
+            while dirs[q] == "nop":
+                q += 1
+            if not (dirs[q].startswith("jne ") and addr(m.group(2), disp(m.group(1))) == ("rcv", goffs[i])):
+                raise FastPathMismatch("nil test")
+            nil_ok[0] = i
+            pc = lab[dirs[q].split()[1]]
+            continue
+        m = re.fullmatch(r"cmpq \$0x([0-9a-f]+),(-?0x[0-9a-f]+)?\(%(\w+)\)", d)
         if m:
             q = pc + 1
             while dirs[q] == "nop":
                 q += 1
             if not dirs[q].startswith("jne "):
                 raise FastPathMismatch("length test")
+            try:
+                len_test[0] = (done[0], int(m.group(1), 16), addr(m.group(3), disp(m.group(2))))
+            except FastPathMismatch:
+                len_test[0] = None
             pc = q + 1
             continue
         m = re.fullmatch(r"cmp %(\w+),%(\w+)", d)
@@ -1537,6 +1773,7 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
             while dirs[q] == "nop":
                 q += 1
             jop, tgt = dirs[q].split()
+            cap_test[0] = (done[0], [R.get(m.group(1)), R.get(m.group(2))], jop)
             if jop == "jae":
                 pc = lab[tgt]
             elif jop == "jb":
@@ -1548,6 +1785,48 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
         if m:
             pc = lab[m.group(1)]
             continue
+        if nested and d == f"callq {CAL[0]}":
+            i = done[0]
+            if not (fs[i][0] == "n" and nil_ok[0] == i and R.get("rax") == ("fp", i) and R.get("rbx") == "ptr"
+                    and R.get("rcx") == ("len", soffs[i]) and R.get("rdi") == "cap"):
+                raise FastPathMismatch("nested call arguments")
+            region(RS, 8)
+            M[RS][1] = ("ret", pc + 1)
+            region(-F, 8)
+            M[-F][1] = ("e", "rbx")
+            first_call = isinstance(scratch[0], tuple) and scratch[0][0] == "blk" or scratch[0] == "scr"
+            for o, v in ((24, "fpv"), (32, ("e", "rbx")), (40, ("e", "rdi")), (48, ("len", soffs[i] + 40))):
+                M[-(F + o)] = [8, v]
+            seq[0] += 1
+            M[-(F + 64)] = [16, ("z", seq[0], "callee")]
+            M.pop(-(F + 80), None)
+            M[-(F + 80)] = [8, ("fld", leaf[i], i)]
+            seq[0] += 1
+            M[-(F + 72)] = [8, ("z", seq[0], "callee")]
+            if first_call:
+                seq[0] += 1
+                M[-(F + 128)] = [48, ("z", seq[0], "callee")]
+            seq[0] += 1
+            M[-(F + 136)] = [8, ("z", seq[0], "callee")]
+            seq[0] += 1
+            scratch[0] = ("z", seq[0], "lo")
+            R.clear()
+            R.update({"rsp": ("stk", SP), "rax": "ptr", "rbx": ("len", soffs[i] + 40), "rcx": "cap", "rdi": ("imm", 0),
+                      "rsi": ("imm", 0)})
+            called[0] = i
+            pc += 1
+            continue
+        if nested and d == "test %rdi,%rdi":
+            i = done[0]
+            q = pc + 1
+            while dirs[q] == "nop":
+                q += 1
+            if not (dirs[q].startswith("je ") and called[0] == i and R.get("rdi") == ("imm", 0)):
+                raise FastPathMismatch("error test")
+            done[0] += 1
+            pc = lab[dirs[q].split()[1]]
+            states.append(snap(pc))
+            continue
         if d == "callq runtime.memmove":
             i = done[0]
             if not (R.get("rax") == ("dst", soffs[i]) and R.get("rbx") == ("fp", i) and R.get("rcx") == ("imm", fs[i][1])):
@@ -1556,7 +1835,9 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
             M[RS][1] = ("ret", pc + 1)
             if scratch[0] == "scr":
                 seq[0] += 1
-                scratch[0] = ("z", seq[0], "lo")
+                scratch[0] = ("blk", seq[0]) if nested else ("z", seq[0], "lo")
+            elif nested:
+                raise FastPathMismatch("memmove after a nested call")
             R.clear()
             R["rsp"] = ("stk", SP)
             done[0] += 1
@@ -1583,9 +1864,9 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
         keys = []
         for o, (n, v) in Ms.items():
             if isinstance(v, tuple) and v[0] == "z":
-                keys.append((v[1], o, 16 if v[2] == "full" else 8))
+                keys.append((v[1], o, n))
         if isinstance(scr, tuple):
-            keys.append((scr[1], 10 ** 9, "S"))
+            keys.append((scr[1], 10 ** 9, "SE" if scr[0] == "blk" else "S"))
         keys.sort()
         return {(k[0], k[1]): i for i, k in enumerate(keys)}, [k[2] for k in keys]
 
@@ -1594,6 +1875,8 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
             return f".original {bindex[o]}"
         if v == "rbp":
             return ".reg .rbp"
+        if v == "fpv":
+            return ".framePointer"
         if v[0] == "e":
             return f".reg .{v[1]}"
         if v[0] in ("len", "fld", "ret"):
@@ -1612,33 +1895,49 @@ def fast_path_expect(dirs, fs, goffs, size, hand_pre=None):
             parts = [o] if Ms[o][0] == firstsz[o] else [o, o + 8]
             for p in parts:
                 out.append(f".at (.{'above' if p > 0 else 'below'} {abs(p)}) ({vk(p, Ms[p][1], num)})")
-        if rt:
+        if nested:
+            # the callee frame slots below the return slot, in the order that a nested call leaves them
+            for c in (24, 32, 40, 48, 64, 80, 72, 128, 136):
+                if -(F + c) in Ms:
+                    out.append(f".at (.below {F + c}) ({vk(-(F + c), Ms[-(F + c)][1], num)})")
+        if rt or nested:
             out.append(".low .scratch" if scr == "scr" else f".low (.existential {num[(scr[1], 10 ** 9)]})")
-        return "[" + ", ".join(out) + "]", "[" + ", ".join(".low" if e == "S" else f".fixed {e}" for e in ex) + "]"
+        return "[" + ", ".join(out) + "]", "[" + ", ".join(".low" if e == "S" else ".lowBlock" if e == "SE" else f".fixed {e}"
+                                                          for e in ex) + "]"
 
     def norm_pre():
         out = [f".at (.{'above' if o > 0 else 'below'} {abs(o)}) (.original {bindex[o]})" for o in mem]
-        return "[" + ", ".join(out + ([".low .scratch"] if rt else [])) + "]"
+        return "[" + ", ".join(out + ([".low .scratch"] if rt or nested else [])) + "]"
     post, exs = slots(M, scratch[0])
-    L = dict(stateWord=str(st).lower(), frame=str(F), guardAddend=str(gd), callsMemmove=str(rt).lower(), stackChunkCount=str(len(mem)),
-             stackChunkLengths="[" + ", ".join(f"({i}, {firstsz[o]})" for i, o in sorted((bindex[o], o) for o in mem)) + "]",
-             pre=norm_pre(), existentials=exs, post=post)
+    lens = "[" + ", ".join(f"({i}, {firstsz[o]})" for i, o in sorted((bindex[o], o) for o in mem)) + "]"
+    if nested:
+        if any(o < -(F + 16) for o in first):
+            raise FastPathMismatch("a stack region of the function below its frame")
+        L = dict(callees=f"[{CAL[1]}]", goStart=str(goffs[0]), frame=str(F), guardAddend=str(F + 16 + CAL[3]), lowExtra=str(CAL[3]),
+                 stackChunkCount=str(len(mem)), stackChunkLengths=lens, pre=norm_pre(), existentials=exs, post=post)
+    else:
+        L = dict(stateWord=str(st).lower(), frame=str(F), guardAddend=str(gd), callsMemmove=str(rt).lower(), stackChunkCount=str(len(mem)),
+                 stackChunkLengths=lens, pre=norm_pre(), existentials=exs, post=post)
     sts = []
     for p, dn, regs, Ms, scr in states:
         sl, ex = slots(Ms, scr)
         rg = "[" + ", ".join(f"(.{r}, {k})" for r, k in regs) + "]"
         sts.append(f"⟨{p}, {dn}, {rg}, {sl}, {ex}⟩")
-    fields = "[" + ", ".join(".uint64" if k == "u" else f".bytes {n}" for k, n in fs) + "]"
-    return dict(L=L, fields=fields, states=sts, pcs=[x[0] for x in states], size=size)
+    if nested:
+        fields = "[" + ", ".join(".flat .uint64" if f[0] == "u" else f".flat (.bytes {f[1]})" if f[0] == "b" else ".checkpoint"
+                                 for f in fs) + "]"
+    else:
+        fields = "[" + ", ".join(".uint64" if f[0] == "u" else f".bytes {f[1]}" for f in fs) + "]"
+    return dict(L=L, fields=fields, states=sts, pcs=[x[0] for x in states], size=size, nested=nested)
 
 
-def fast_path_layout_def(text, short, full=None):
+def fast_path_layout_def(text, short, full=None, typ="EncoderFrameLayout"):
     """{field: normalised value} of `def <short> : EncoderFrameLayout where` in a Lean text, or None. With `full`, a declaring line
     `def _root_.<full>` (a layout of another type than the namespace block of the module) comes first, then the
     name relative to the type namespace `Prysm.<T>`."""
     m = None
     for d in ([f"_root_.{full}", full.split(".", 2)[2]] if full and full.count(".") >= 2 else []) + [short]:
-        m = m or re.search(rf"(?m)^def {re.escape(d)} : EncoderFrameLayout where\n((?:  .*\n?)+)", text)
+        m = m or re.search(rf"(?m)^def {re.escape(d)} : {typ} where\n((?:  .*\n?)+)", text)
     if not m:
         return None
     flds, cur = {}, None
@@ -1672,6 +1971,10 @@ def check_fast_path(text, gnames=frozenset(), kr=None):
     except Exception as e:
         return errs + [f"rule 13: no single valid FAST-PATH-JSON line ({e})"], info
     info = f"{P}_fast"
+    # nested fields: from FAST-PATH-JSON for the structure check; the recomputation from the IR must agree
+    nested = any(isinstance(f, list) and len(f) > 1 and f[1] == "n" for f in J.get("fields", []))
+    LT, LF = ("EncoderNestedFrameLayout", FAST_PATH_NESTED_LAYF) if nested else ("EncoderFrameLayout", FAST_PATH_LAYF)
+    OPTS = (FAST_PATH_NESTED_OPTION,) if nested else ("set_option maxHeartbeats 4000000 in", "set_option maxRecDepth 100000 in")
     # 13b structure
     body = strip_strings(strip_comments(text))
     if BANNED.search(body):
@@ -1685,19 +1988,18 @@ def check_fast_path(text, gnames=frozenset(), kr=None):
         if re.match(r"^def ", l):
             ndef += 1
             in_def = True
-            if l != f"def {P}_layout : EncoderFrameLayout where" or hand:
+            if l != f"def {P}_layout : {LT} where" or hand:
                 errs.append(f"rule 13b: top-level `{l[:60]}`")
             continue
         if in_def and l.startswith("  "):
-            if not re.match(r"  (stateWord|frame|guardAddend|callsMemmove|stackChunkCount|stackChunkLengths|pre|existentials|post) := |    \S", l):
+            if not re.match(rf"  ({'|'.join(LF)}) := |    \S", l):
                 errs.append(f"rule 13b: layout line `{l[:60]}`")
             continue
         in_def = False
         if l and not l[0].isspace():
             if not TOP_OK.match(l):
                 errs.append(f"rule 13b: top-level `{l[:60]}`")
-            if l.startswith("set_option ") and l not in ("set_option maxHeartbeats 4000000 in",
-                                                       "set_option maxRecDepth 100000 in"):
+            if l.startswith("set_option ") and l not in OPTS:
                 errs.append(f"rule 13b: `{l}`")
             if l.startswith("namespace ") and l != f"namespace Prysm.{J['type']}":
                 errs.append(f"rule 13b: `{l}`")
@@ -1715,7 +2017,7 @@ def check_fast_path(text, gnames=frozenset(), kr=None):
         if hand:
             T = LAY.split(".")[1]
             found = []
-            for m in re.findall(rf"(?m)^import (Prysm\.{T}\.\w+)$", text):
+            for m in re.findall(rf"(?m)^(?:public )?import (Prysm\.{T}\.\w+)$", text):
                 hsrc = "lean/" + m.replace(".", "/") + ".lean"
                 d = fast_path_layout_def((kr / hsrc).read_text(), LAY.split(".")[-1], LAY) if (kr / hsrc).exists() else None
                 if d is not None:
@@ -1727,6 +2029,8 @@ def check_fast_path(text, gnames=frozenset(), kr=None):
                         re.findall(r"\.at \(\.(above|below) (\d+)\) \(\.original (\d+)\)", handdef["pre"])]
         dirs = [l.strip() for l in (kr / S).read_text().split("\n") if l.strip()]
         X = fast_path_expect(dirs, fs, goffs, size, hand_pre)
+        if X["nested"] != nested or (nested and hand):
+            raise FastPathMismatch("the nested fields of FAST-PATH-JSON differ from the IR (or a hand layout with nested fields)")
     except Exception as e:
         return errs + [f"rule 13c: recomputation refused: {type(e).__name__}: {e}"], info
     want = [f"{P}_head", f"{P}_head_kind"] + [x for i in range(n) for x in (f"{P}_field_{i}", f"{P}_field_{i}_kind")] + \
@@ -1734,14 +2038,14 @@ def check_fast_path(text, gnames=frozenset(), kr=None):
     if thms not in (want, want + [f"{P}_fast_statement_tie"]):
         return errs + [f"rule 13b: theorems {thms}, expected {want} [+ {P}_fast_statement_tie]"], info
     # 13c: layout
-    fileL = handdef if hand else fast_path_layout_def(body, f"{P}_layout")
+    fileL = handdef if hand else fast_path_layout_def(body, f"{P}_layout", typ=LT)
     if fileL is None:
         errs.append("rule 13c: no layout def")
     else:
-        for k in FAST_PATH_LAYF:
+        for k in LF:
             if fileL.get(k) != X["L"][k]:
                 errs.append(f"rule 13c: layout {k} = {fileL.get(k)!r}, recomputed {X['L'][k]!r}")
-        if set(fileL) != set(FAST_PATH_LAYF):
+        if set(fileL) != set(LF):
             errs.append(f"rule 13c: layout fields {sorted(fileL)}")
     # 13b / 13c: kind lines, as whole normalised text
     starts = {m.group(1): m.start() for m in re.finditer(r"(?m)^theorem (\S+)", body)}
@@ -1753,11 +2057,12 @@ def check_fast_path(text, gnames=frozenset(), kr=None):
     if len(S0) != n + 1:
         errs.append(f"rule 13c: {len(S0)} boundary states for {n} fields")
         return errs, info
-    exp = {f"{P}_head": ("encodeHeadKindAnyFrame", " " + S0[0])}
+    KH, KF, KE, KP = FAST_PATH_NESTED_KINDS if nested else FAST_PATH_KINDS
+    exp = {f"{P}_head": (KH, " " + S0[0])}
     for i in range(n):
-        exp[f"{P}_field_{i}"] = ("encodeFieldKindAnyFrame", " " + S0[i] + " " + S0[i + 1])
-    exp[f"{P}_epilogue"] = ("encodeEpilogueKindAnyFrame", " " + S0[n])
-    exp[f"{P}_fast"] = ("encodeFastPathKindAnyFrame", "")
+        exp[f"{P}_field_{i}"] = (KF, " " + S0[i] + " " + S0[i + 1])
+    exp[f"{P}_epilogue"] = (KE, " " + S0[n])
+    exp[f"{P}_fast"] = (KP, "")
     for t, (kind, sts) in exp.items():
         k = chunk[f"{t}_kind"]
         hdr, sep, rest = k.partition(":= by\n")
@@ -1774,7 +2079,7 @@ def check_fast_path(text, gnames=frozenset(), kr=None):
             errs.append(f"rule 13b: {t}: first binder line")
     # 13c: C is the code of the .S
     bound = False
-    for imp in re.findall(r"(?m)^import (\S+)$", text):
+    for imp in re.findall(r"(?m)^(?:public )?import (\S+)$", text):
         f = kr / "lean" / (imp.replace(".", "/") + ".lean")
         if f.exists() and any(f'def {d} : Program := include_x64_code "../{S}"' in f.read_text() for d in (C, f"Code.{C}")):
             bound = True
@@ -1806,18 +2111,34 @@ def check_fast_path(text, gnames=frozenset(), kr=None):
 # ---- rule 13 selftest controls: mutants of the committed raw fast-path outputs (a missing file is a FAIL)
 FAST_PATH_SELFTEST = {"validator-balance": "lean/Prysm/ValidatorBalance/GeneratedEncodeFastPath.lean", "checkpoint": "lean/Prysm/Checkpoint/GeneratedEncodeFastPath.lean",
                "historical-summary": "lean/Prysm/HistoricalSummary/GeneratedEncodeFastPath.lean", "beacon-block-header": "lean/Prysm/BeaconBlockHeader/GeneratedEncodeFastPath.lean",
-               "fork": "lean/Prysm/Fork/GeneratedEncodeFastPath.lean"}
-# the layout defs of three committed fast-path files: the recomputation must give each of them
+               "fork": "lean/Prysm/Fork/GeneratedEncodeFastPath.lean", "builder": "lean/Prysm/Builder/GeneratedEncodeFastPath.lean",
+               "attestation-data": "lean/Prysm/AttestationData/GeneratedEncodeFastPath.lean"}
+# the layout defs of these committed fast-path files: the recomputation must give each of them
 FAST_PATH_LAYOUTS = {"ValidatorBalance": ("lean/Prysm/ValidatorBalance/GeneratedEncodeFastPath.lean", "Prysm.ValidatorBalance.Encode.generated_layout"),
                      "DepositMessage": ("lean/Prysm/DepositMessage/GeneratedEncodeFastPath.lean", "Prysm.DepositMessage.Encode.generated_layout"),
                      "HistoricalSummary": ("lean/Prysm/HistoricalSummary/GeneratedEncodeFastPath.lean", "Prysm.HistoricalSummary.Encode.generated_layout"),
-                     "Fork": ("lean/Prysm/Fork/GeneratedEncodeFastPath.lean", "Prysm.Fork.Encode.generated_layout")}
+                     "Fork": ("lean/Prysm/Fork/GeneratedEncodeFastPath.lean", "Prysm.Fork.Encode.generated_layout"),
+                     "Builder": ("lean/Prysm/Builder/GeneratedEncodeFastPath.lean", "Prysm.Builder.Encode.generated_layout")}
+# code mutants of the 1-byte inline copy of Builder (the Version field): the recomputation must refuse each of them.
+# (name, directive text, replacement directives; an empty list removes the directive and its branch)
+FAST_PATH_BYTE_COPY_MUTANTS = [
+    ("store_offset", "mov %r9b,(%rax,%rbx,1)", ["mov %r9b,0x1(%rax,%rbx,1)"]),
+    ("store_32_bit", "mov %r9b,(%rax,%rbx,1)", ["mov %r9d,(%rax,%rbx,1)"]),
+    ("load_offset", "movzbl (%rsi),%r9d", ["movzbl 0x1(%rsi),%r9d"]),
+    ("load_16_bit", "movzbl (%rsi),%r9d", ["movzwl (%rsi),%r9d"]),
+    ("load_other_field", "movzbl (%rsi),%r9d", ["mov 0x38(%rdx),%rsi", "movzbl (%rsi),%r9d"]),
+    ("length_test_2", "cmpq $0x1,0x28(%rdx)", ["cmpq $0x2,0x28(%rdx)"]),
+    ("length_test_missing", "cmpq $0x1,0x28(%rdx)", []),
+    ("capacity_test_missing", "cmp %r8,%rcx", []),
+]
 
 
 def fast_path_cases(T):
     """(name, text, ok) on the committed files T = {key: text}."""
     V, checkpoint_text, H, B = T["validator-balance"], T["checkpoint"], T["historical-summary"], T["beacon-block-header"]
     K = T["fork"]
+    BU = T["builder"]
+    A = T["attestation-data"]
 
     def r(t, a, b, n=1):
         if t.count(a) < n:
@@ -1870,6 +2191,22 @@ def fast_path_cases(T):
                                           "Encode.generated_field_1 h)\n    = @Codec.encodeFieldKindAnyFrame h marshalSSZTo Prysm.Fork.Encode.generated_layout [.bytes 4, .bytes 4, .uint64]\n    ⟨32, 2,"), False),
         ("fast_path_beacon_block_header_state_slot", r(B, "(.reg .rax), .at (.above 16) (.reg .rbx), .at (.below 16) (.original 3)",
                                "(.reg .rax), .at (.above 16) (.reg .rbx), .at (.below 16) (.reg .rbx)"), False),
+        ("fast_path_good_builder_inline_byte", BU, True),
+        ("fast_path_builder_fields_bytes_4", r(BU, "[.bytes 48, .bytes 1, .bytes 20,", "[.bytes 48, .bytes 4, .bytes 20,", 9), False),
+        # nested Checkpoint fields (AttestationData)
+        ("fast_path_good_attestation_data_nested", A, True),
+        ("fast_path_nested_layout_callees", r(A, "  callees := [Prysm.Checkpoint.Code.marshalSSZTo]\n",
+                                              "  callees := [Prysm.Checkpoint.Code.unmarshalSSZ]\n"), False),
+        ("fast_path_nested_layout_guard", r(A, "  guardAddend := 312\n", "  guardAddend := 56\n"), False),
+        ("fast_path_nested_layout_low_extra", r(A, "  lowExtra := 120\n", "  lowExtra := 96\n"), False),
+        ("fast_path_nested_layout_post_frame_pointer", r(A, ".at (.below 200) (.framePointer)", ".at (.below 200) (.reg .rbp)"), False),
+        ("fast_path_nested_layout_post_epoch_leaf", r(A, ".at (.below 256) (.field 5)", ".at (.below 256) (.field 3)"), False),
+        ("fast_path_nested_boundary_zero_dropped", r(A, "(.rcx, .cap), (.rsi, .zero), (.rdi, .zero)]", "(.rcx, .cap), (.rsi, .zero)]"), False),
+        ("fast_path_nested_fields_flat", r(A, ".flat (.bytes 32), .checkpoint, .checkpoint]\n    ⟨147,", ".flat (.bytes 32), .checkpoint, .flat .uint64]\n    ⟨147,"),
+         False),
+        ("fast_path_nested_kind_flat", r(A, "= @Codec.encodeFastPathNestedKindAnyFrame h", "= @Codec.encodeFastPathKindAnyFrame h"), False),
+        ("fast_path_nested_option", r(A, "set_option maxRecDepth 1000 in", "set_option maxRecDepth 100000 in"), False),
+        ("fast_path_nested_json_fields_flat", r(A, '["Source", "n", 40], ["Target", "n", 40]', '["Source", "u", 8], ["Target", "u", 8]'), False),
     ]
 
 
@@ -1898,6 +2235,28 @@ def fast_path_selftest():
                 bad.append((f"fast_path_recompute_{tname}", Lx, X["L"]))
         except Exception as e:
             bad.append((f"fast_path_recompute_{tname}", f"{type(e).__name__}: {e}"))
+    # code mutants of the 1-byte inline copy of Builder -> the recomputation refuses each of them
+    sp = "prysm/go1.26.10/link-set/norm/github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Builder.MarshalSSZTo.S"
+    for mname, old, new in FAST_PATH_BYTE_COPY_MUTANTS:
+        n += 1
+        try:
+            fs, goffs, size = fast_path_ir((KR / "prysm/ir/ir-mainnet.json").read_text(), "v1alpha1.Builder")
+            dirs = [l.strip() for l in (KR / sp).read_text().split("\n") if l.strip()]
+            if dirs.count(old) != 1:
+                raise ValueError(f"selftest setup: `{old}` not found once")
+            k = dirs.index(old)
+            if not new:
+                b = k + 1
+                while dirs[b] == "nop":
+                    b += 1
+                del dirs[b]
+            dirs[k:k + 1] = new
+            fast_path_expect(dirs, fs, goffs, size)
+            bad.append((f"fast_path_builder_byte_copy_{mname}", "not refused"))
+        except FastPathMismatch:
+            pass
+        except Exception as e:
+            bad.append((f"fast_path_builder_byte_copy_{mname}", f"{type(e).__name__}: {e}"))
     # an IR mutant: ValidatorBalance Balance at Go offset 24 -> the recomputation refuses
     n += 1
     try:
