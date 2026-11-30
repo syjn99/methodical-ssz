@@ -1,7 +1,11 @@
-import Prysm.StatusV2.GeneratedEncodeFastPath
-import Prysm.StatusV2.Spec
-import Runtime.CopyModel
-import Prysm.StatusV2.Code
+module
+
+public import Prysm.StatusV2.GeneratedEncodeFastPath
+public import Prysm.StatusV2.Spec
+public import Runtime.CopyModel
+public import Prysm.StatusV2.Code
+
+@[expose] public section
 
 /-!
 # StatusV2 encoder fast path (generated theorem) against the independent Desc
