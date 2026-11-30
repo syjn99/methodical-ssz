@@ -1,5 +1,9 @@
-import Prysm.AttestationData.GeneratedEncodeFastPath
-import Prysm.AttestationData.EncodeSpec
+module
+
+public import Prysm.AttestationData.GeneratedEncodeFastPath
+public import Prysm.AttestationData.EncodeSpec
+
+@[expose] public section
 
 /-!
 # AttestationData encoder fast path (generated theorem) against the independent Desc

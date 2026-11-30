@@ -1,5 +1,9 @@
-import Prysm.AttestationData.EncodeFastPath
-import Prysm.AttestationData.GeneratedEncodeFastPath
+module
+
+public import Prysm.AttestationData.EncodeFastPath
+public import Prysm.AttestationData.GeneratedEncodeFastPath
+
+@[expose] public section
 
 /-!
 # Tie of the generated encoder fast-path theorem of `AttestationData` to the hand theorem

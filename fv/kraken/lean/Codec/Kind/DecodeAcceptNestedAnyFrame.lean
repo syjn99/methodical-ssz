@@ -1,5 +1,9 @@
-import Codec.Kind.DecodeAcceptAnyFrame
-import Runtime.NewobjectContract
+module
+
+public import Codec.Kind.DecodeAcceptAnyFrame
+public import Runtime.NewobjectContract
+
+@[expose] public section
 
 /-!
 # Statement kinds for whole accept theorems of decoders with nested Checkpoint fields, any frame
