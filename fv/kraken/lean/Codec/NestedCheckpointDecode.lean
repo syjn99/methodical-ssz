@@ -1,8 +1,12 @@
-import Codec.CalleeDecode
-import Codec.NopWindow
-import Codec.SegmentAddress
-import Runtime.NewobjectContract
-import Prysm.ElfData.PrysmTarget
+module
+
+public import Codec.CalleeDecode
+public import Codec.NopWindow
+public import Codec.SegmentAddress
+public import Runtime.NewobjectContract
+public import Prysm.ElfData.PrysmTarget
+
+@[expose] public section
 
 /-!
 # The nested Checkpoint field block over windows

@@ -1,5 +1,9 @@
-import Codec.NestedCheckpointDecode
-import Machine.Labels
+module
+
+public import Codec.NestedCheckpointDecode
+public import Machine.Labels
+
+@[expose] public section
 
 /-!
 # Statement kind of the nested Checkpoint field block over windows
