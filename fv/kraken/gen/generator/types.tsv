@@ -38,8 +38,8 @@ v1alpha1	SigningData	decoder --whole-accept	-	accept	decode-spec,reject-witness
 v1alpha1	SyncAggregatorSelectionData	decoder --whole-accept	-	accept	spec,decode-spec,reject-witness,accept-witness
 v1alpha1	ValidatorBalance	decoder --whole-accept	-	accept	spec,decode-spec,reject-witness
 v1alpha1	VoluntaryExit	decoder --whole-accept	-	accept	spec,decode-spec,reject-witness
-# PendingPartialWithdrawal has interleaved fields, and AttestationData and SingleAttestation have nested containers.
-v1alpha1	PendingPartialWithdrawal	decoder --whole-accept	-	refuse	-
+# AttestationData and SingleAttestation have nested containers.
+v1alpha1	PendingPartialWithdrawal	decoder --whole-accept	-	accept	-
 v1alpha1	AttestationData	decoder --whole-accept	-	refuse	-
 v1alpha1	SingleAttestation	decoder --whole-accept	-	refuse	-
 # Flat types with tool-written companions, and flat types that the generator refuses.
@@ -47,7 +47,7 @@ v1	BuilderDepositRequest	decoder --whole-accept	-	accept	spec,decode-spec,reject
 v1	BuilderExitRequest	decoder --whole-accept	-	accept	hand-list
 v1	ConsolidationRequest	decoder --whole-accept	-	accept	hand-list
 v1	DepositRequest	decoder --whole-accept	-	accept	spec,decode-spec,reject-witness,accept-witness,negative-cases,hand-list
-v1	Withdrawal	decoder --whole-accept	-	refuse	-
+v1	Withdrawal	decoder --whole-accept	-	accept	-
 v1	WithdrawalRequest	decoder --whole-accept	-	accept	hand-list
 v1alpha1	BLSToExecutionChange	decoder --whole-accept	-	accept	hand-list
 v1alpha1	BeaconBlocksByRangeRequest	decoder --whole-accept	-	accept	spec,decode-spec,reject-witness,accept-witness,negative-cases,hand-list
