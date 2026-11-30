@@ -1,9 +1,13 @@
-import Codec.SegmentAddress
-import Machine.StoreLemmas
-import Runtime.StaticBoxLemmas
-import Prysm.DataColumnsByRootIdentifier.StatementsDecodeErrorWordNonzero
-import Prysm.DataColumnsByRootIdentifier.DecodeAccept
-import Prysm.DataColumnsByRootIdentifier.Code
+module
+
+public import Codec.SegmentAddress
+public import Machine.StoreLemmas
+public import Runtime.StaticBoxLemmas
+public import Prysm.DataColumnsByRootIdentifier.StatementsDecodeErrorWordNonzero
+public import Prysm.DataColumnsByRootIdentifier.DecodeAccept
+public import Prysm.DataColumnsByRootIdentifier.Code
+
+@[expose] public section
 
 /-!
 # `(*v1alpha1.DataColumnsByRootIdentifier).UnmarshalSSZ`: overflow reject

@@ -1,5 +1,9 @@
-import Prysm.DataColumnsByRootIdentifier.SpecDefinitions
-import Prysm.DataColumnsByRootIdentifier.SpecDescription
+module
+
+public import Prysm.DataColumnsByRootIdentifier.SpecDefinitions
+public import Prysm.DataColumnsByRootIdentifier.SpecDescription
+
+@[expose] public section
 
 /-!
 # Hand STATEMENT of the reject completeness of the decoder

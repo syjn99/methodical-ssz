@@ -1,7 +1,11 @@
-import Prysm.DataColumnsByRootIdentifier.DecodeRejectAlignment
-import Prysm.DataColumnsByRootIdentifier.DecodeRejectOverflow
-import Prysm.DataColumnsByRootIdentifier.SpecDecodeBridge
-import Prysm.DataColumnsByRootIdentifier.StatementsDecodeSpecRejectErrorWordNonzero
+module
+
+public import Prysm.DataColumnsByRootIdentifier.DecodeRejectAlignment
+public import Prysm.DataColumnsByRootIdentifier.DecodeRejectOverflow
+public import Prysm.DataColumnsByRootIdentifier.SpecDecodeBridge
+public import Prysm.DataColumnsByRootIdentifier.StatementsDecodeSpecRejectErrorWordNonzero
+
+@[expose] public section
 
 /-!
 # Spec alignment of the DataColumnsByRootIdentifier alignment reject and overflow reject

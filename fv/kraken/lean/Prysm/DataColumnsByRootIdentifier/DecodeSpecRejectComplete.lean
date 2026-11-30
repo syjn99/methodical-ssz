@@ -1,5 +1,9 @@
-import Prysm.DataColumnsByRootIdentifier.SpecDecodeBridge
-import Prysm.DataColumnsByRootIdentifier.StatementsDecodeRejectComplete
+module
+
+public import Prysm.DataColumnsByRootIdentifier.SpecDecodeBridge
+public import Prysm.DataColumnsByRootIdentifier.StatementsDecodeRejectComplete
+
+@[expose] public section
 
 /-!
 # Reject completeness of the DataColumnsByRootIdentifier decoder

@@ -1,10 +1,14 @@
-import Prysm.DataColumnsByRootIdentifier.DecodeRejectAlignment
-import Prysm.DataColumnsByRootIdentifier.DecodeRejectOverflow
-import Runtime.ErrorModel
-import Runtime.BumpAllocatorVariants
-import Runtime.CopyModel
-import Machine.WitnessHost
-import Prysm.DataColumnsByRootIdentifier.Code
+module
+
+public import Prysm.DataColumnsByRootIdentifier.DecodeRejectAlignment
+public import Prysm.DataColumnsByRootIdentifier.DecodeRejectOverflow
+public import Runtime.ErrorModel
+public import Runtime.BumpAllocatorVariants
+public import Runtime.CopyModel
+public import Machine.WitnessHost
+public import Prysm.DataColumnsByRootIdentifier.Code
+
+@[expose] public section
 
 /-!
 # Witnesses of `Decode.reject_alignment_error_word_nonzero` (alignment reject) and `Decode.reject_overflow_error_word_nonzero` (overflow reject)
