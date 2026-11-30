@@ -28,7 +28,8 @@ FRAME_FORM = {'BeaconBlocksByRangeRequest': 'frame_0x38', 'BlobSidecarsByRangeRe
               'DepositRequest': 'no_callee_frame_0x20', 'BuilderDepositRequest': 'no_callee_frame_0x20',
               'PartialDataColumnGroupID': 'slices_and_callees', 'ValidatorIdentity': 'slices_and_callees',
               'SyncAggregatorSelectionData': 'frame_0x38', 'Deposit_Data': 'no_callee_frame_0x20',
-              'PendingDeposit': 'slices_and_callees'}
+              'PendingDeposit': 'slices_and_callees', 'Status': 'slices_and_callees',
+              'StatusV2': 'slices_and_callees'}
 CLEN, BUMPLEN, RTLEN = 63, 6, 26
 
 
@@ -53,9 +54,13 @@ def reject(X, n):
     ty, fs, _ = spec_entry(X, 'flat_types_witness')
     N = sum(f[2] for f in fs)
     L = 1 + n
-    return f'''import Prysm.{X}.GeneratedDecodeAccept
-import Runtime.CopyModel
-import Machine.WitnessHost
+    return f'''module
+
+public import Prysm.{X}.GeneratedDecodeAccept
+public import Runtime.CopyModel
+public import Machine.WitnessHost
+
+@[expose] public section
 
 /-!
 # Witness of the generated `Decode.generated_reject`
@@ -115,9 +120,7 @@ theorem runs (len : UInt64) (hlen : len ≠ {N}) (zmms : RegZmms) (flags : Statu
       witness_split []
       simp only [initial_state, frame_rest, word_bytes, ElfData.PrysmTarget.sszErrSize_addr, label_err_size, UInt64.toBitVec_ofNat, Int64.toBitVec_ofNat,
         Int64.toBitVec_add, BitVec.ofNat_eq_ofNat, BitVec.reduceAdd, BitVec.reduceSub] at H ⊢
-      simp only [Std.ExtHashMap.sep_assoc] at H ⊢
-      simp only [Std.ExtHashMap.sep_comm, Std.ExtHashMap.sep_comm_l] at H ⊢
-      exact H)
+      sep_perm H)
     (by simp [initial_state]) hlen)
     (fun _ h => ⟨h.1, h.2.1, h.2.2.1⟩)
 
@@ -161,9 +164,13 @@ def accept_witness_frame_0x38(X, n):
     reps = ' '.join(f'(Int.toBytes 8 {v})' for v in ['0x0123456789abcdef', '7', '0x40'][:nf])
     decs = ' '.join(['(by decide)'] * nf)
     ffs = ' '.join(['(List.replicate 8 0xff)'] * nf)
-    return f'''import Prysm.{X}.GeneratedDecodeAccept
-import Runtime.CopyModel
-import Machine.WitnessHost
+    return f'''module
+
+public import Prysm.{X}.GeneratedDecodeAccept
+public import Runtime.CopyModel
+public import Machine.WitnessHost
+
+@[expose] public section
 
 /-!
 # Witness of the generated `Decode.generated_accept` (`{ty}` decoder accept path)
@@ -234,9 +241,7 @@ theorem runs ({insp} : List UInt8) {hins}
       witness_split [{', '.join(f'hin{i}' for i in range(nf))}]
       simp only [initial_state, frame_rest, zero_word_bytes, UInt64.toBitVec_ofNat, Int64.toBitVec_ofNat, BitVec.ofNat_eq_ofNat,
         BitVec.reduceAdd, BitVec.reduceSub] at H ⊢
-      simp only [Std.ExtHashMap.sep_assoc] at H ⊢
-      simp only [Std.ExtHashMap.sep_comm, Std.ExtHashMap.sep_comm_l] at H ⊢
-      exact H)
+      sep_perm H)
     (by simp [initial_state]) rfl)
     (fun _ h => ⟨h.1, h.2.1, h.2.2.1⟩)
 
@@ -260,9 +265,10 @@ def accbytes(X, n, frame):
     heap = sum(f[2] for f in fs if f[1] == 'b')
     nb = sum(1 for f in fs if f[1] == 'b')
     gsize = entry({'DepositRequest': 128, 'BuilderDepositRequest': 120, 'PartialDataColumnGroupID': 72, 'ValidatorIdentity': 80,
-                   'Deposit_Data': 120, 'PendingDeposit': 128}, X, 'gsize')
+                   'Deposit_Data': 120, 'PendingDeposit': 128, 'Status': 128, 'StatusV2': 136}, X, 'gsize')
     callees = entry({'DepositRequest': [], 'BuilderDepositRequest': [], 'PartialDataColumnGroupID': ['Slot'], 'ValidatorIdentity': ['ValidatorIndex', 'Epoch'],
-                     'Deposit_Data': [], 'PendingDeposit': ['Slot']}, X, 'callees')
+                     'Deposit_Data': [], 'PendingDeposit': ['Slot'], 'Status': ['Epoch', 'Slot'],
+                     'StatusV2': ['Epoch', 'Slot']}, X, 'callees')
     ins = [f'f{i}' for i in range(len(fs))]
     ops = [f'oP{j + 1}' for j in range(nb)]
     params = ins + ops
@@ -298,11 +304,11 @@ def accbytes(X, n, frame):
         callargs = ''
     else:
         S = 8
-        Fr = entry({'PartialDataColumnGroupID': 0x40, 'ValidatorIdentity': 0x50, 'PendingDeposit': 0x40}, X, 'Fr')
+        Fr = entry({'PartialDataColumnGroupID': 0x40, 'ValidatorIdentity': 0x50, 'PendingDeposit': 0x40, 'Status': 0x50, 'StatusV2': 0x60}, X, 'Fr')
         rslot_off = Fr + 16              # return slot at rsp - (F + 16)
         F_lo = endr
         rsp = F_lo + rslot_off + 8 + S   # lo (S + 8) at rsp - rslot_off - 8 - S
-        lsave = entry({'PartialDataColumnGroupID': 32, 'ValidatorIdentity': 48, 'PendingDeposit': 32}, X, 'lsave')
+        lsave = entry({'PartialDataColumnGroupID': 32, 'ValidatorIdentity': 48, 'PendingDeposit': 32, 'Status': 48, 'StatusV2': 16}, X, 'lsave')
         # rsp - rslot_off - 8 - S: lo (16) · rslot · sp0 sp1 sp2 · gap1 · l28 · gap2 · fp · ret · s1 · s2 · unused · s4
         sp0 = rsp - rslot_off + 8        # = rsp - (F + 8)
         gap1 = sp0 + 24
@@ -362,10 +368,14 @@ def accbytes(X, n, frame):
                    + ['rfl'] * (len(fs) + nb))
     opens = f'Machine Runtime Machine.Witness Codec Prysm.{X}.Code'
     cdoc = ', '.join(f'`{CALLEE[c][1]}` UnmarshalSSZ' for c in callees)
-    return f'''import Prysm.{X}.GeneratedDecodeAccept
-import Runtime.CopyModel
-import Runtime.BumpAllocatorVariants
-import Machine.WitnessHost
+    return f'''module
+
+public import Prysm.{X}.GeneratedDecodeAccept
+public import Runtime.CopyModel
+public import Runtime.BumpAllocatorVariants
+public import Machine.WitnessHost
+
+@[expose] public section
 
 /-!
 # Witness of the generated `Decode.generated_accept` (`{ty}` decoder accept path)
@@ -464,9 +474,7 @@ theorem runs ({pp} : List UInt8) {hparams}
       have H2 := lift_heap H
       simp only [initial_state, frame_rest, zero_word_bytes, label_write_barrier, UInt64.toBitVec_ofNat, Int64.toBitVec_ofNat, BitVec.ofNat_eq_ofNat,
         BitVec.reduceAdd, BitVec.reduceSub] at H2 ⊢
-      simp only [Std.ExtHashMap.sep_assoc] at H2 ⊢
-      simp only [Std.ExtHashMap.sep_comm, Std.ExtHashMap.sep_comm_l] at H2 ⊢
-      exact H2)
+      sep_perm H2)
     (by simp [initial_state]) rfl (Nat.le_refl _) (bump_makeslice1 {bi} placed_at_{bi} labels_fresh_at_{bi} _) (model_memmove {ri} placed_at_{ri} labels_fresh_at_{ri} _))
     (fun _ h => ⟨h.1, h.2.1, h.2.2.1⟩)
 
