@@ -60,6 +60,8 @@ A type outside the inventory has its code in the ELF, but it lacks these items:
   The type has no `SpecChecker.lean` and no codec equality with a checker `Desc`, as `lean/Prysm/ValidatorIdentity/` shows.
 - A hand-written type of `consensus-types/primitives` (Epoch, Slot, CommitteeIndex, ValidatorIndex) also has no entry in the IR.
   So the generator modes that read the IR do not apply to it (step 5).
+  The `Desc` producer reads only the IR, so the type has no checker `Desc`.
+  Thus the proof inventory does not ask for a codec equality for its decoder (step 7).
 
 ## 2. The link set holds the functions and the data items
 
@@ -186,7 +188,7 @@ For a row with another result than its `expect` value, a message names the row a
 
 Exit 2 is a refusal.
 The generator writes nothing to standard output.
-The last line of `<T>.whole-accept.stderr` or `<T>.fast-path.stderr` gives the reason, for example `byte vector of 1 bytes`.
+The last line of `<T>.whole-accept.stderr` or `<T>.fast-path.stderr` gives the reason, for example `byte vector of size 1`.
 `FINDINGS.md`, entry "The proof generator covers only some code forms", lists the covered forms.
 Keep the row of a refused method with `refuse`: then `gen.sh` checks that the generator still refuses it.
 A refused method needs hand proofs with the roles `DecodeAccept`, `DecodeRejectSize`, `EncodeFastPath` and their witnesses.

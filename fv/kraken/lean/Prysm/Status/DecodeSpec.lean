@@ -1,8 +1,12 @@
-import Prysm.Status.GeneratedDecodeAccept
-import Prysm.Status.Spec
-import Prysm.Status.Code
-import Prysm.Epoch.Code
-import Prysm.Slot.Code
+module
+
+public import Prysm.Status.GeneratedDecodeAccept
+public import Prysm.Status.Spec
+public import Prysm.Status.Code
+public import Prysm.Epoch.Code
+public import Prysm.Slot.Code
+
+@[expose] public section
 
 /-!
 # Spec alignment of the `v1alpha1.Status` decoder
