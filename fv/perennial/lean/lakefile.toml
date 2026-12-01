@@ -1,0 +1,35 @@
+name = "fvperennial"
+defaultTargets = ["Proof"]
+
+[[require]]
+name = "perennial"
+git = "https://github.com/syjn99/perennial"
+rev = "e503391ca0b404b514b32ea83529dcf223c790ee"
+
+# Goose: the output of ../gen.sh (goose and proofgen). Do not edit.
+[[lean_lib]]
+name = "Goose"
+globs = ["Goose.+"]
+
+# EthLib requires Mathlib. Lake builds only the modules that the proofs import.
+[[require]]
+name = "EthLib"
+git = "https://github.com/ethereum/EthLib.git"
+rev = "0983ef127ab4876d5d321928ee6da0079ced3350"
+
+# The Checkpoint specification files of fv/kraken/lean, read in place.
+[[lean_lib]]
+name = "Spec"
+srcDir = "../../kraken/lean"
+globs = ["Spec.DeserializeOfSerialize", "Spec.TestFixed", "Spec.TestScalars", "Spec.TestListU64",
+  "Spec.TestCheckpointAndAttestationData"]
+
+[[lean_lib]]
+name = "Prysm"
+srcDir = "../../kraken/lean"
+globs = ["Prysm.Checkpoint.Spec", "Prysm.Checkpoint.SpecDescription", "Prysm.Checkpoint.SpecChecker"]
+
+# Proof: the goose proofs.
+[[lean_lib]]
+name = "Proof"
+globs = ["Proof.+"]

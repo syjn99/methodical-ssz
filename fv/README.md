@@ -3,7 +3,7 @@
 This directory holds machine-checked proofs about the code that the generator of this repository emits.
 The generator is `sszgen/` with its runtime library `ssz/`.
 SSZ (Simple Serialize) is the serialization format of the Ethereum consensus layer.
-Each project is one subdirectory. The only project is `kraken/` (see `kraken/README.md`).
+Each project is one subdirectory: `kraken/` (machine code, see `kraken/README.md`) and `perennial/` (Go source, see `perennial/README.md`).
 
 The rules for work under this directory are in `AGENTS.md`.
 This file gives the design principles.
