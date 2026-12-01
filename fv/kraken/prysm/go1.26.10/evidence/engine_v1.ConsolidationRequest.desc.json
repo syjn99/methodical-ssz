@@ -1,0 +1,60 @@
+{
+ "schema": "fv.kraken.desc/1",
+ "type": "ConsolidationRequest",
+ "package": "github.com/OffchainLabs/prysm/v7/proto/engine/v1",
+ "ssz": {
+  "k": "container",
+  "names": [
+   "SourceAddress",
+   "SourcePubkey",
+   "TargetPubkey"
+  ],
+  "fields": [
+   {
+    "k": "byteVector",
+    "n": 20
+   },
+   {
+    "k": "byteVector",
+    "n": 48
+   },
+   {
+    "k": "byteVector",
+    "n": 48
+   }
+  ]
+ },
+ "fixed_size": 116,
+ "fixed_part_size": 116,
+ "fields": [
+  {
+   "name": "SourceAddress",
+   "index": 0,
+   "offset": 0,
+   "width": 20,
+   "variable": false,
+   "kind": "byteVector",
+   "length": 20
+  },
+  {
+   "name": "SourcePubkey",
+   "index": 1,
+   "offset": 20,
+   "width": 48,
+   "variable": false,
+   "kind": "byteVector",
+   "length": 48
+  },
+  {
+   "name": "TargetPubkey",
+   "index": 2,
+   "offset": 68,
+   "width": 48,
+   "variable": false,
+   "kind": "byteVector",
+   "length": 48
+  }
+ ],
+ "variable_order": [],
+ "reference": null
+}

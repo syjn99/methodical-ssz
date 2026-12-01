@@ -1,0 +1,44 @@
+[
+  {
+    "id": "consolidation-request-decode-reject-size-spec-control",
+    "module": "Prysm/ConsolidationRequest/DecodeSpec.lean",
+    "theorem": "Prysm.ConsolidationRequest.Decode.reject_size_spec",
+    "kind": "control"
+  },
+  {
+    "id": "consolidation-request-decode-reject-size-spec-statement-hbs-116-to-115",
+    "module": "Prysm/ConsolidationRequest/DecodeSpec.lean",
+    "theorem": "Prysm.ConsolidationRequest.Decode.reject_size_spec",
+    "kind": "statement",
+    "old": "(hbs : bs.size ≠ 116)",
+    "new": "(hbs : bs.size ≠ 115)"
+  },
+  {
+    "id": "consolidation-request-decode-reject-complete-control",
+    "module": "Prysm/ConsolidationRequest/DecodeSpec.lean",
+    "theorem": "Prysm.ConsolidationRequest.Decode.reject_complete",
+    "kind": "control"
+  },
+  {
+    "id": "consolidation-request-decode-reject-complete-statement-size-116-to-115",
+    "module": "Prysm/ConsolidationRequest/DecodeSpec.lean",
+    "theorem": "Prysm.ConsolidationRequest.Decode.reject_complete",
+    "kind": "statement",
+    "old": "bs.size ≠ 116",
+    "new": "bs.size ≠ 115"
+  },
+  {
+    "id": "consolidation-request-witness-generated-decode-reject-size-runs-control",
+    "module": "Prysm/ConsolidationRequest/WitnessGeneratedDecodeRejectSize.lean",
+    "theorem": "Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.runs",
+    "kind": "control"
+  },
+  {
+    "id": "consolidation-request-witness-generated-decode-reject-size-runs-statement-hlen-116-to-117",
+    "module": "Prysm/ConsolidationRequest/WitnessGeneratedDecodeRejectSize.lean",
+    "theorem": "Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.runs",
+    "kind": "statement",
+    "old": "(hlen : len ≠ 116)",
+    "new": "(hlen : len ≠ 117)"
+  }
+]

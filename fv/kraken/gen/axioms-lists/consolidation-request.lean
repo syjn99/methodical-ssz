@@ -1,6 +1,12 @@
 import Prysm.ConsolidationRequest.Code
 import Prysm.ConsolidationRequest.GeneratedDecodeAccept
 import Prysm.ConsolidationRequest.GeneratedEncodeFastPath
+import Prysm.ConsolidationRequest.DecodeSpec
+import Prysm.ConsolidationRequest.Spec
+import Prysm.ConsolidationRequest.SpecChecker
+import Prysm.ConsolidationRequest.SpecDescription
+import Prysm.ConsolidationRequest.WitnessGeneratedDecodeAccept
+import Prysm.ConsolidationRequest.WitnessGeneratedDecodeRejectSize
 
 /-! Hand list of the `ConsolidationRequest` declarations for `gen/checks/axioms_gate.py`.
 Each name must be in the declaration dump and use only the standard axioms. -/
@@ -66,3 +72,95 @@ Each name must be in the declaration dump and use only the standard axioms. -/
 #print axioms Prysm.ConsolidationRequest.Encode.generated_head
 #print axioms Prysm.ConsolidationRequest.Encode.generated_head_kind
 #print axioms Prysm.ConsolidationRequest.Encode.generated_layout
+#print axioms Prysm.ConsolidationRequest.Decode.accept_spec
+#print axioms Prysm.ConsolidationRequest.Decode.reject_complete
+#print axioms Prysm.ConsolidationRequest.Decode.reject_size_spec
+#print axioms Prysm.ConsolidationRequest.SszValue
+#print axioms Prysm.ConsolidationRequest.SszValue._sizeOf_1
+#print axioms Prysm.ConsolidationRequest.SszValue._sizeOf_inst
+#print axioms Prysm.ConsolidationRequest.SszValue.accepted_is_encoding
+#print axioms Prysm.ConsolidationRequest.SszValue.casesOn
+#print axioms Prysm.ConsolidationRequest.SszValue.ctorIdx
+#print axioms Prysm.ConsolidationRequest.SszValue.encode
+#print axioms Prysm.ConsolidationRequest.SszValue.encode.eq_1
+#print axioms Prysm.ConsolidationRequest.SszValue.encode_size
+#print axioms Prysm.ConsolidationRequest.SszValue.mk
+#print axioms Prysm.ConsolidationRequest.SszValue.mk._flat_ctor
+#print axioms Prysm.ConsolidationRequest.SszValue.mk.inj
+#print axioms Prysm.ConsolidationRequest.SszValue.mk.injEq
+#print axioms Prysm.ConsolidationRequest.SszValue.mk.noConfusion
+#print axioms Prysm.ConsolidationRequest.SszValue.mk.sizeOf_spec
+#print axioms Prysm.ConsolidationRequest.SszValue.noConfusion
+#print axioms Prysm.ConsolidationRequest.SszValue.noConfusionType
+#print axioms Prysm.ConsolidationRequest.SszValue.rec
+#print axioms Prysm.ConsolidationRequest.SszValue.recOn
+#print axioms Prysm.ConsolidationRequest.SszValue.roundtrip
+#print axioms Prysm.ConsolidationRequest.SszValue.serialize_eq
+#print axioms Prysm.ConsolidationRequest.SszValue.serialize_eq_checker
+#print axioms Prysm.ConsolidationRequest.SszValue.sourceAddress
+#print axioms Prysm.ConsolidationRequest.SszValue.sourcePubkey
+#print axioms Prysm.ConsolidationRequest.SszValue.spec_accepts_iff
+#print axioms Prysm.ConsolidationRequest.SszValue.spec_rejects
+#print axioms Prysm.ConsolidationRequest.SszValue.targetPubkey
+#print axioms Prysm.ConsolidationRequest.SszValue.toValue
+#print axioms Prysm.ConsolidationRequest.SszValue.toValue.eq_1
+#print axioms Prysm.ConsolidationRequest.SszValue.toValue_fits
+#print axioms Prysm.ConsolidationRequest.SszValue.toValue_fits_checker
+#print axioms Prysm.ConsolidationRequest.SszValue.toValue_injective
+#print axioms Prysm.ConsolidationRequest.SszValue.toValue_surjective
+#print axioms Prysm.ConsolidationRequest.SszValue.toValue_surjective'
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.block
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.dataLabels
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.dataLabels.eq_1
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.frame_rest
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.frame_rest._proof_1
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.frame_rest._proof_2
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.frame_rest.eq_1
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.host
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.host._proof_1
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.host_program_eq
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.initial_state
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.initial_state.eq_1
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.label_bump_pointer
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.label_write_barrier
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.labels_fresh_at_149
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.labels_fresh_at_155
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.labels_fresh_at_9
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.lift_heap
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.mem
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.placed_at_149
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.placed_at_155
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.placed_at_9
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.program
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.program.eq_1
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.program_length
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.runs
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.zero_word_bytes
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.zeros
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.block
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.frame_rest
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.frame_rest.eq_1
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.host
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.host._proof_1
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.initial_state
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.initial_state.eq_1
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.label_err_size
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.labels_fresh_at_1
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.mem
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.placed_at_1
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.program
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.program.eq_1
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.program_length
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.runs
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.word_bytes
+#print axioms Prysm.ConsolidationRequest.Witness.GeneratedDecodeRejectSize.zeros
+#print axioms Prysm.ConsolidationRequest.checkerDesc
+#print axioms Prysm.ConsolidationRequest.checkerDesc.eq_1
+#print axioms Prysm.ConsolidationRequest.checker_wellFormed
+#print axioms Prysm.ConsolidationRequest.desc
+#print axioms Prysm.ConsolidationRequest.desc.eq_1
+#print axioms Prysm.ConsolidationRequest.desc_checker
+#print axioms Prysm.ConsolidationRequest.desc_deserialize_checker
+#print axioms Prysm.ConsolidationRequest.desc_fixedSize
+#print axioms Prysm.ConsolidationRequest.desc_serialize_checker
+#print axioms Prysm.ConsolidationRequest.desc_wellFormed
