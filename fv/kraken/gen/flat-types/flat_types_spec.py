@@ -41,13 +41,21 @@ SPEC_TYPES = {  # Go type name: (fields [(name, 'u'|'b', n)], checker (lean name
             ('headSlot', 'u', 8)], ('checkerDesc', None)),
  'StatusV2': ([('forkDigest', 'b', 4), ('finalizedRoot', 'b', 32), ('finalizedEpoch', 'u', 8), ('headRoot', 'b', 32),
               ('headSlot', 'u', 8), ('earliestAvailableSlot', 'u', 8)], ('checkerDesc', None)),
+ 'Withdrawal': ([('index', 'u', 8), ('validatorIndex', 'u', 8), ('address', 'b', 20), ('amount', 'u', 8)],
+                ('checkerDesc', None)),
+ 'WithdrawalRequest': ([('sourceAddress', 'b', 20), ('validatorPubkey', 'b', 48), ('amount', 'u', 8)], ('checkerDesc', None)),
+ 'ConsolidationRequest': ([('sourceAddress', 'b', 20), ('sourcePubkey', 'b', 48), ('targetPubkey', 'b', 48)],
+                          ('checkerDesc', None)),
+ 'BLSToExecutionChange': ([('validatorIndex', 'u', 8), ('fromBlsPubkey', 'b', 48), ('toExecutionAddress', 'b', 20)],
+                          ('checkerDesc', None)),
 }
 # The source of the hand `Desc` (SpecDescription.lean) of each type of SPEC_TYPES: consensus-specs or the Prysm proto
 # definition. `desc_from_consensus_specs` stops with a message for a type in neither set.
 DESC_FROM_CONSENSUS_SPECS = {'BeaconBlockHeader', 'Eth1Data', 'BlobIdentifier', 'DepositMessage', 'Deposit_Data',
                              'SyncCommitteeMessage', 'PendingConsolidation', 'PendingDeposit', 'HistoricalSummary',
                              'SigningData', 'SyncAggregatorSelectionData', 'VoluntaryExit', 'PendingPartialWithdrawal',
-                             'Status', 'StatusV2'}
+                             'Status', 'StatusV2', 'Withdrawal', 'WithdrawalRequest',
+                             'ConsolidationRequest', 'BLSToExecutionChange'}
 DESC_FROM_PRYSM_PROTO = {'DepositRequest', 'BuilderDepositRequest', 'BeaconBlocksByRangeRequest',
                          'BlobSidecarsByRangeRequest', 'ExecutionPayloadEnvelopesByRangeRequest',
                          'PartialDataColumnGroupID', 'ValidatorIdentity', 'BuilderPreferences', 'ValidatorBalance'}
@@ -297,6 +305,10 @@ descnames = {
  'VoluntaryExit': ['epoch', 'validator_index'], 'PendingPartialWithdrawal': ['validator_index', 'amount', 'withdrawable_epoch'],
  'Status': ['fork_digest', 'finalized_root', 'finalized_epoch', 'head_root', 'head_slot'],
  'StatusV2': ['fork_digest', 'finalized_root', 'finalized_epoch', 'head_root', 'head_slot', 'earliest_available_slot'],
+ 'Withdrawal': ['index', 'validator_index', 'address', 'amount'],
+ 'WithdrawalRequest': ['source_address', 'validator_pubkey', 'amount'],
+ 'ConsolidationRequest': ['source_address', 'source_pubkey', 'target_pubkey'],
+ 'BLSToExecutionChange': ['validator_index', 'from_bls_pubkey', 'to_execution_address'],
 }
 
 

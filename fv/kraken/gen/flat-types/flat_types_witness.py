@@ -29,7 +29,8 @@ FRAME_FORM = {'BeaconBlocksByRangeRequest': 'frame_0x38', 'BlobSidecarsByRangeRe
               'PartialDataColumnGroupID': 'slices_and_callees', 'ValidatorIdentity': 'slices_and_callees',
               'SyncAggregatorSelectionData': 'frame_0x38', 'Deposit_Data': 'no_callee_frame_0x20',
               'PendingDeposit': 'slices_and_callees', 'Status': 'slices_and_callees',
-              'StatusV2': 'slices_and_callees'}
+              'StatusV2': 'slices_and_callees', 'WithdrawalRequest': 'no_callee_frame_0x20',
+              'ConsolidationRequest': 'no_callee_frame_0x20'}
 CLEN, BUMPLEN, RTLEN = 63, 6, 26
 
 
@@ -265,10 +266,12 @@ def accbytes(X, n, frame):
     heap = sum(f[2] for f in fs if f[1] == 'b')
     nb = sum(1 for f in fs if f[1] == 'b')
     gsize = entry({'DepositRequest': 128, 'BuilderDepositRequest': 120, 'PartialDataColumnGroupID': 72, 'ValidatorIdentity': 80,
-                   'Deposit_Data': 120, 'PendingDeposit': 128, 'Status': 128, 'StatusV2': 136}, X, 'gsize')
+                   'Deposit_Data': 120, 'PendingDeposit': 128, 'Status': 128, 'StatusV2': 136,
+                   'WithdrawalRequest': 96, 'ConsolidationRequest': 112}, X, 'gsize')
     callees = entry({'DepositRequest': [], 'BuilderDepositRequest': [], 'PartialDataColumnGroupID': ['Slot'], 'ValidatorIdentity': ['ValidatorIndex', 'Epoch'],
                      'Deposit_Data': [], 'PendingDeposit': ['Slot'], 'Status': ['Epoch', 'Slot'],
-                     'StatusV2': ['Epoch', 'Slot']}, X, 'callees')
+                     'StatusV2': ['Epoch', 'Slot'], 'WithdrawalRequest': [],
+                     'ConsolidationRequest': []}, X, 'callees')
     ins = [f'f{i}' for i in range(len(fs))]
     ops = [f'oP{j + 1}' for j in range(nb)]
     params = ins + ops

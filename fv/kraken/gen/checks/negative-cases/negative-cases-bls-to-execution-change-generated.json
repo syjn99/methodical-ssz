@@ -1,0 +1,40 @@
+[
+ {
+  "id": "bls-to-execution-change-decode-accept-spec-control",
+  "module": "Prysm/BLSToExecutionChange/DecodeSpec.lean",
+  "theorem": "Prysm.BLSToExecutionChange.Decode.accept_spec",
+  "kind": "control"
+ },
+ {
+  "id": "bls-to-execution-change-decode-generated-accept-statement-rax-0-to-1",
+  "module": "Prysm/BLSToExecutionChange/GeneratedDecodeAccept.lean",
+  "theorem": "Prysm.BLSToExecutionChange.Decode.generated_accept",
+  "kind": "statement",
+  "old": "st.data.regs.rax = 0 ∧",
+  "new": "st.data.regs.rax = 1 ∧"
+ },
+ {
+  "id": "bls-to-execution-change-decode-generated-reject-statement-rax-e0-to-e1",
+  "module": "Prysm/BLSToExecutionChange/GeneratedDecodeAccept.lean",
+  "theorem": "Prysm.BLSToExecutionChange.Decode.generated_reject",
+  "kind": "statement",
+  "old": "st.data.regs.rax = e0",
+  "new": "st.data.regs.rax = e1"
+ },
+ {
+  "id": "bls-to-execution-change-decode-accept-spec-statement-hlen-none-to-1",
+  "module": "Prysm/BLSToExecutionChange/DecodeSpec.lean",
+  "theorem": "Prysm.BLSToExecutionChange.Decode.accept_spec",
+  "kind": "statement",
+  "old": "(hlen : s.regs.rcx.toNat = bsA.size)",
+  "new": "(hlen : s.regs.rcx.toNat = bsA.size + 1)"
+ },
+ {
+  "id": "bls-to-execution-change-witness-generated-decode-accept-runs-statement-rax-0-to-1",
+  "module": "Prysm/BLSToExecutionChange/WitnessGeneratedDecodeAccept.lean",
+  "theorem": "Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.runs",
+  "kind": "statement",
+  "old": "st.data.regs.rax = 0 ∧",
+  "new": "st.data.regs.rax = 1 ∧"
+ }
+]

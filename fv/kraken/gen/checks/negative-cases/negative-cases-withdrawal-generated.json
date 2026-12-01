@@ -1,0 +1,40 @@
+[
+ {
+  "id": "withdrawal-decode-accept-spec-control",
+  "module": "Prysm/Withdrawal/DecodeSpec.lean",
+  "theorem": "Prysm.Withdrawal.Decode.accept_spec",
+  "kind": "control"
+ },
+ {
+  "id": "withdrawal-decode-generated-accept-statement-rax-0-to-1",
+  "module": "Prysm/Withdrawal/GeneratedDecodeAccept.lean",
+  "theorem": "Prysm.Withdrawal.Decode.generated_accept",
+  "kind": "statement",
+  "old": "st.data.regs.rax = 0 ∧",
+  "new": "st.data.regs.rax = 1 ∧"
+ },
+ {
+  "id": "withdrawal-decode-generated-reject-statement-rax-e0-to-e1",
+  "module": "Prysm/Withdrawal/GeneratedDecodeAccept.lean",
+  "theorem": "Prysm.Withdrawal.Decode.generated_reject",
+  "kind": "statement",
+  "old": "st.data.regs.rax = e0",
+  "new": "st.data.regs.rax = e1"
+ },
+ {
+  "id": "withdrawal-decode-accept-spec-statement-hlen-none-to-1",
+  "module": "Prysm/Withdrawal/DecodeSpec.lean",
+  "theorem": "Prysm.Withdrawal.Decode.accept_spec",
+  "kind": "statement",
+  "old": "(hlen : s.regs.rcx.toNat = bsA.size)",
+  "new": "(hlen : s.regs.rcx.toNat = bsA.size + 1)"
+ },
+ {
+  "id": "withdrawal-witness-generated-decode-accept-runs-statement-rax-0-to-1",
+  "module": "Prysm/Withdrawal/WitnessGeneratedDecodeAccept.lean",
+  "theorem": "Prysm.Withdrawal.Witness.GeneratedDecodeAccept.runs",
+  "kind": "statement",
+  "old": "st.data.regs.rax = 0 ∧",
+  "new": "st.data.regs.rax = 1 ∧"
+ }
+]

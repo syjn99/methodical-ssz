@@ -1,0 +1,40 @@
+[
+ {
+  "id": "consolidation-request-decode-accept-spec-control",
+  "module": "Prysm/ConsolidationRequest/DecodeSpec.lean",
+  "theorem": "Prysm.ConsolidationRequest.Decode.accept_spec",
+  "kind": "control"
+ },
+ {
+  "id": "consolidation-request-decode-generated-accept-statement-rax-0-to-1",
+  "module": "Prysm/ConsolidationRequest/GeneratedDecodeAccept.lean",
+  "theorem": "Prysm.ConsolidationRequest.Decode.generated_accept",
+  "kind": "statement",
+  "old": "st.data.regs.rax = 0 ∧",
+  "new": "st.data.regs.rax = 1 ∧"
+ },
+ {
+  "id": "consolidation-request-decode-generated-reject-statement-rax-e0-to-e1",
+  "module": "Prysm/ConsolidationRequest/GeneratedDecodeAccept.lean",
+  "theorem": "Prysm.ConsolidationRequest.Decode.generated_reject",
+  "kind": "statement",
+  "old": "st.data.regs.rax = e0",
+  "new": "st.data.regs.rax = e1"
+ },
+ {
+  "id": "consolidation-request-decode-accept-spec-statement-hlen-none-to-1",
+  "module": "Prysm/ConsolidationRequest/DecodeSpec.lean",
+  "theorem": "Prysm.ConsolidationRequest.Decode.accept_spec",
+  "kind": "statement",
+  "old": "(hlen : s.regs.rcx.toNat = bsA.size)",
+  "new": "(hlen : s.regs.rcx.toNat = bsA.size + 1)"
+ },
+ {
+  "id": "consolidation-request-witness-generated-decode-accept-runs-statement-rax-0-to-1",
+  "module": "Prysm/ConsolidationRequest/WitnessGeneratedDecodeAccept.lean",
+  "theorem": "Prysm.ConsolidationRequest.Witness.GeneratedDecodeAccept.runs",
+  "kind": "statement",
+  "old": "st.data.regs.rax = 0 ∧",
+  "new": "st.data.regs.rax = 1 ∧"
+ }
+]

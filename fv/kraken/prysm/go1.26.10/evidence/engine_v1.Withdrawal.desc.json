@@ -1,0 +1,71 @@
+{
+ "schema": "fv.kraken.desc/1",
+ "type": "Withdrawal",
+ "package": "github.com/OffchainLabs/prysm/v7/proto/engine/v1",
+ "ssz": {
+  "k": "container",
+  "names": [
+   "Index",
+   "ValidatorIndex",
+   "Address",
+   "Amount"
+  ],
+  "fields": [
+   {
+    "k": "uint",
+    "w": 8
+   },
+   {
+    "k": "uint",
+    "w": 8
+   },
+   {
+    "k": "byteVector",
+    "n": 20
+   },
+   {
+    "k": "uint",
+    "w": 8
+   }
+  ]
+ },
+ "fixed_size": 44,
+ "fixed_part_size": 44,
+ "fields": [
+  {
+   "name": "Index",
+   "index": 0,
+   "offset": 0,
+   "width": 8,
+   "variable": false,
+   "kind": "uint"
+  },
+  {
+   "name": "ValidatorIndex",
+   "index": 1,
+   "offset": 8,
+   "width": 8,
+   "variable": false,
+   "kind": "uint"
+  },
+  {
+   "name": "Address",
+   "index": 2,
+   "offset": 16,
+   "width": 20,
+   "variable": false,
+   "kind": "byteVector",
+   "length": 20
+  },
+  {
+   "name": "Amount",
+   "index": 3,
+   "offset": 36,
+   "width": 8,
+   "variable": false,
+   "kind": "uint"
+  }
+ ],
+ "variable_order": [],
+ "reference": null
+}
