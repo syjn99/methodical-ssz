@@ -424,17 +424,17 @@ Paths are relative to `fv/kraken/`, unless they start with `sszgen/`, `ssz/` or 
   The rows are in `gen/generator/types.tsv`.
   For some types with a generated decoder or encoder, a person writes `DecodeSpec.lean`, `Spec.lean` or `WitnessGeneratedDecodeAccept.lean`.
   The rules and the types:
-  - `Spec.lean` of HistoricalSummary and SigningData: these types have no uint64 field.
+  - `Spec.lean` of HistoricalSummary, SigningData and ConsolidationRequest: these types have no uint64 field.
     The text of `flat_types_spec.py` for a type without a uint64 field does not build.
   - `Spec.lean`, `DecodeSpec.lean` and `WitnessGeneratedDecodeRejectSize.lean` of PowBlock: its field `totalDifficulty` is a `Fin (2 ^ 256)`.
     The table `SPEC_TYPES` of `flat_types_spec.py` has no field kind for it, and the three tools read that table.
   - `Spec.lean` of Checkpoint: other modules use declarations that the tool does not write.
     An example is `Prysm.Checkpoint.SszValue.toValue_surjective` in `lean/Prysm/AttestationData/Spec.lean`.
   - `WitnessGeneratedDecodeAccept.lean` of the `decoder --whole-accept` rows without the companion `accept-witness`.
-    These types are BeaconBlockHeader, Eth1Data, BlobIdentifier, DepositMessage, SyncCommitteeMessage, PendingConsolidation, PowBlock, HistoricalSummary, SigningData, ValidatorBalance and VoluntaryExit.
+    These types are BeaconBlockHeader, Eth1Data, BlobIdentifier, DepositMessage, SyncCommitteeMessage, PendingConsolidation, PowBlock, HistoricalSummary, SigningData, ValidatorBalance, VoluntaryExit, Withdrawal and BLSToExecutionChange.
     The memory block or the program of the hand witness differs from the forms of `flat_types_witness.py`.
     For example, the witness of ValidatorBalance calls ValidatorIndex, and the form `frame_0x38` calls Slot.
-  - `WitnessGeneratedDecodeAccept.lean` of the `uint64` rows (ValidatorIndex, Epoch, Slot and CommitteeIndex): `flat_types_witness.py` has no form for the `uint64` decoder.
+  - `WitnessGeneratedDecodeAccept.lean` of the `uint64` rows (ValidatorIndex, Epoch, Slot, CommitteeIndex, Gwei and BuilderIndex): `flat_types_witness.py` has no form for the `uint64` decoder.
   - `GeneratedEncodeFastPathSpec.lean` and `WitnessGeneratedEncodeFastPath.lean` of AttestationData: `flat_types_encode_spec.py` has no form for a nested field.
 - Effect: `gen/checks/regenerate_and_compare.py` does not compare these files with a tool output.
   The build and the axioms gate check them, and a reviewer reads them.
