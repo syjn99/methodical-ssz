@@ -72,6 +72,8 @@ You also need a generator binary built from the pinned generator commit.
 4. Make the directory `<prysm-tree>/fv/prysm-target`.
    Then write the `main` package with `python3 -I fv/kraken/gen/keepalive.py fv/kraken/prysm/inventory.json <prysm-tree>/fv/prysm-target/main.go`.
 5. Build and dump the ELF with `sh fv/kraken/gen/prysm-elf.sh <prysm-tree> <elf-out> <empty-gocache-dir>`.
+   The Prysm tree must not have a `.git` directory.
+   With a `.git` directory, Go records the version control data in the ELF, and the sha256 differs.
 6. Compare the sha256 of the ELF with `prysm/go1.26.10/build-ids.txt`.
    If they differ, stop.
    The proofs do not apply.
