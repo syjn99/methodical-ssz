@@ -28,5 +28,47 @@
   "kind": "statement",
   "old": "(hguard : guard.toNat + 96 < s.regs.rsp.toNat)",
   "new": "(hguard : guard.toNat + 88 < s.regs.rsp.toNat)"
+ },
+ {
+  "id": "withdrawal-decode-reject-size-spec-control",
+  "module": "Prysm/Withdrawal/DecodeSpec.lean",
+  "theorem": "Prysm.Withdrawal.Decode.reject_size_spec",
+  "kind": "control"
+ },
+ {
+  "id": "withdrawal-decode-reject-size-spec-statement-hbs-44-to-43",
+  "module": "Prysm/Withdrawal/DecodeSpec.lean",
+  "theorem": "Prysm.Withdrawal.Decode.reject_size_spec",
+  "kind": "statement",
+  "old": "(hbs : bs.size ≠ 44)",
+  "new": "(hbs : bs.size ≠ 43)"
+ },
+ {
+  "id": "withdrawal-decode-reject-complete-control",
+  "module": "Prysm/Withdrawal/DecodeSpec.lean",
+  "theorem": "Prysm.Withdrawal.Decode.reject_complete",
+  "kind": "control"
+ },
+ {
+  "id": "withdrawal-decode-reject-complete-statement-size-44-to-43",
+  "module": "Prysm/Withdrawal/DecodeSpec.lean",
+  "theorem": "Prysm.Withdrawal.Decode.reject_complete",
+  "kind": "statement",
+  "old": "bs.size ≠ 44",
+  "new": "bs.size ≠ 43"
+ },
+ {
+  "id": "withdrawal-witness-generated-decode-reject-size-runs-control",
+  "module": "Prysm/Withdrawal/WitnessGeneratedDecodeRejectSize.lean",
+  "theorem": "Prysm.Withdrawal.Witness.GeneratedDecodeRejectSize.runs",
+  "kind": "control"
+ },
+ {
+  "id": "withdrawal-witness-generated-decode-reject-size-runs-statement-hlen-44-to-45",
+  "module": "Prysm/Withdrawal/WitnessGeneratedDecodeRejectSize.lean",
+  "theorem": "Prysm.Withdrawal.Witness.GeneratedDecodeRejectSize.runs",
+  "kind": "statement",
+  "old": "(hlen : len ≠ 44)",
+  "new": "(hlen : len ≠ 45)"
  }
 ]
