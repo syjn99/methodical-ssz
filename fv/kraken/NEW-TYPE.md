@@ -188,7 +188,7 @@ For a row with another result than its `expect` value, a message names the row a
 
 Exit 2 is a refusal.
 The generator writes nothing to standard output.
-The last line of `<T>.whole-accept.stderr` or `<T>.fast-path.stderr` gives the reason, for example `byte vector of size 1`.
+The last line of `<T>.whole-accept.stderr` or `<T>.fast-path.stderr` gives the reason, for example `field kind bool (bool)`.
 `FINDINGS.md`, entry "The proof generator covers only some code forms", lists the covered forms.
 Keep the row of a refused method with `refuse`: then `gen.sh` checks that the generator still refuses it.
 A refused method needs hand proofs with the roles `DecodeAccept`, `DecodeRejectSize`, `EncodeFastPath` and their witnesses.
@@ -256,7 +256,7 @@ A tool stops with a message that names the type when the type has no entry in it
 | `negative-cases` | `gen/flat-types/flat_types_negative_cases.py` | The decoder row for the decoder cases, the encoder row for the encoder cases | None |
 | `hand-list` | `gen/flat-types/flat_types_hand_list.py` | One row of the type | None |
 
-A type whose decoder the generator refuses gives `spec` and `hand-list` in its encoder row, as BuilderPreferences does.
+A type whose decoder the generator refuses gives `spec` and `hand-list` in its encoder row.
 
 From `fv/kraken`:
 

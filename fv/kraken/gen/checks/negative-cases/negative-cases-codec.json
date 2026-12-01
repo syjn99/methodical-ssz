@@ -829,5 +829,43 @@
   "old": "(BitVec.extractLsb' 0 8 (s.regs.get64 rS))",
   "new": "(BitVec.extractLsb' 8 8 (s.regs.get64 rS))",
   "note": "the store writes the low byte of rS, not bits 8 to 15"
+ },
+ {
+  "id": "codec-fixed-bytes-decode-inline-byte-bytes-decode-inline-byte-window-rdx-rsi-rdi-control",
+  "module": "Codec/FixedBytesDecodeInlineByte.lean",
+  "theorem": "bytes_decode_inline_byte_window_rdx_rsi_rdi",
+  "kind": "control"
+ },
+ {
+  "id": "codec-fixed-bytes-decode-inline-byte-bytes-decode-inline-byte-window-rdx-rsi-rdi-statement-bytes-decode-inline-byte-window-rdi-to-rsi",
+  "module": "Codec/FixedBytesDecodeInlineByte.lean",
+  "theorem": "bytes_decode_inline_byte_window_rdx_rsi_rdi",
+  "kind": "statement",
+  "old": "BytesDecodeInlineByteWindow Reg64.rdx Reg64.rsi Reg64.rdi",
+  "new": "BytesDecodeInlineByteWindow Reg64.rdx Reg64.rsi Reg64.rsi",
+  "note": "The temporary register equal to the buffer register: the 8-bit load overwrites the buffer pointer, so the fact get64 rB = bf fails."
+ },
+ {
+  "id": "codec-fixed-bytes-decode-inline-byte-bytes-decode-inline-byte-window-rdx-rsi-rdi-statement-bytes-decode-inline-byte-window-rdi-to-rax",
+  "module": "Codec/FixedBytesDecodeInlineByte.lean",
+  "theorem": "bytes_decode_inline_byte_window_rdx_rsi_rdi",
+  "kind": "statement",
+  "old": "BytesDecodeInlineByteWindow Reg64.rdx Reg64.rsi Reg64.rdi",
+  "new": "BytesDecodeInlineByteWindow Reg64.rdx Reg64.rsi Reg64.rax",
+  "note": "The temporary register equal to rax: the 8-bit load overwrites the pointer of the new slice before the store."
+ },
+ {
+  "id": "codec-fixed-bytes-decode-inline-byte-bytes-decode-inline-byte-segment-window-control",
+  "module": "Codec/FixedBytesDecodeInlineByte.lean",
+  "theorem": "bytes_decode_inline_byte_segment_window",
+  "kind": "control"
+ },
+ {
+  "id": "codec-fixed-bytes-decode-inline-byte-bytes-decode-inline-byte-segment-window-statement-h-b-t-rdi-to-rsi",
+  "module": "Codec/FixedBytesDecodeInlineByte.lean",
+  "theorem": "bytes_decode_inline_byte_segment_window",
+  "kind": "statement",
+  "old": "(hBT : rB = Reg64.rsi ∧ rT = Reg64.rdi)",
+  "new": "(hBT : rB = Reg64.rsi ∧ rT = Reg64.rsi)"
  }
 ]

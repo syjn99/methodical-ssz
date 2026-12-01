@@ -24,23 +24,28 @@ Checks, per file (text only):
  5. Every `_kind` theorem belongs to a theorem of the file.
 10. step chain (the first part of a `generator.py decoder --whole-accept` file): the step kinds of `lean/Codec/Kind/WindowSteps.lean`,
     `lean/Codec/Kind/FixedBytesDecodeWindow.lean`, `lean/Codec/Kind/FixedBytesDecodeWindowOffsetZero.lean`,
-    `lean/Codec/Kind/FixedBytesDecodeInline.lean` and `lean/Codec/Kind/CalleeDecodeWindow.lean`:
+    `lean/Codec/Kind/FixedBytesDecodeInline.lean`, `lean/Codec/Kind/FixedBytesDecodeInlineByte.lean` and
+    `lean/Codec/Kind/CalleeDecodeWindow.lean`:
         @Codec.stepMoveRegisterKind h C Reg64.rD Reg64.rS j e          @Codec.stepAddKind h C Reg64.rD imm j e
         @Codec.stepLoadValueKind / stepLoadBytesKind / stepStoreKind / stepLeaKind h C Reg64.r1 Reg64.r2 disp j e
         @Codec.stepMoveImmediateKind h C Reg64.rD imm j e                @Codec.stepJumpKind h C "l" j jl
         @Codec.stepLabelKind h C "l" j e                        @Codec.stepNopsKind h C j e
-        @Codec.callDecodeSegmentKindWindow h C "fn" "lok" j jc j2         fn one of the four callee labels with a proved
+        @Codec.callDecodeSegmentKindWindow h C "fn" "lok" j jc j2         fn one of the six callee labels with a proved
                                                                           accept spec (CALLEES: Slot, CommitteeIndex,
-                                                                          ValidatorIndex, Epoch of consensus-types/primitives)
+                                                                          ValidatorIndex, Epoch, Gwei, BuilderIndex of
+                                                                          consensus-types/primitives)
         @Codec.bytesDecodeSegmentKindWindow h n C Reg64.rY j1 jm e dR dB dS fP fL fC src
         @Codec.bytesDecodeSegmentOffsetZeroKindWindow h n C Reg64.rY j1 jm e dR dB dS fP fL fC
         @Codec.bytesDecodeInlineSegmentKindWindow h C Reg64.rX Reg64.rB j1 jc e dR dB fP fL fC src
+        @Codec.bytesDecodeInlineByteSegmentKindWindow h C Reg64.rX Reg64.rB j1 jc e dR dB fP fL fC src
         @Codec.nestedCheckpointDecodeKindWindow h C "fn" j1 jc j3 dR fP dB src dC   fn the Checkpoint decoder (NESTED_CALLEES)
     (n = 32 | 48 | 96 | 20; rY one of rax, rcx, rdx, rsi, rdi; rX = rdx and rB one of rsi, rbx (the 4-byte inline copy);
+    rX = rdx and rB = rsi (the 1-byte inline copy);
     registers `Reg64.<one of the 16>`; Int64 literals n or (-n)).
     10b. The proof of `t` (comments and string literals removed) uses the lemma of its kind
          (`step_move_register`, `step_load_value`, …, `call_decode_segment_window`, `bytes_decode_segment_window`,
-         `bytes_decode_segment_offset_zero_window`, `bytes_decode_inline_segment_window`, `nested_checkpoint_decode_window`) and no other step lemma: a theorem whose proof and kind name
+         `bytes_decode_segment_offset_zero_window`, `bytes_decode_inline_segment_window`, `bytes_decode_inline_byte_segment_window`,
+         `nested_checkpoint_decode_window`) and no other step lemma: a theorem whose proof and kind name
          different lemmas fails.
     10c. A step file carries exactly one line `FIELDS-JSON: [{"field": F, "theorems": [...]}, …]`: every theorem with
          a step kind is listed in exactly one field, every listed theorem is in the file, a field has at most one block
@@ -86,7 +91,7 @@ GENNS = re.compile(r"^Prysm\.\w+\.(?:Decode|Encode)\.generated")  # rule 13e: ge
 DECL = re.compile(r"^(?:private |protected |noncomputable )*(?:theorem|lemma|def|abbrev) (\S+)")
 
 CALLEES = tuple(f'"github.com_OffchainLabs_prysm_v7_consensus_types_primitives.{n}.UnmarshalSSZ"'
-                for n in ("Slot", "CommitteeIndex", "ValidatorIndex", "Epoch"))
+                for n in ("Slot", "CommitteeIndex", "ValidatorIndex", "Epoch", "Gwei", "BuilderIndex"))
 # the nested container callees with a proved function specification (`Codec.NestedCheckpointCalleeAccept`)
 NESTED_CALLEES = ('"github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Checkpoint.UnmarshalSSZ"',)
 INT = r"(?:0|[1-9][0-9]*|\(-[1-9][0-9]*\))"  # an Int64 literal as the generator writes it
@@ -94,11 +99,12 @@ STEP_REGISTERS = r"Reg64\.(?:rax|rbx|rcx|rdx|rsi|rdi|rsp|rbp|r8|r9|r10|r11|r12|r
 STEP_RECEIVER_REGISTERS = r"Reg64\.(?:rax|rcx|rdx|rsi|rdi)"
 STEP_INLINE_RECEIVER = r"Reg64\.rdx"           # bytes_decode_inline_segment_window: hX
 STEP_INLINE_BUFFER = r"Reg64\.(?:rsi|rbx)"     # bytes_decode_inline_segment_window: the buffer register of hBT
+STEP_INLINE_BYTE_BUFFER = r"Reg64\.rsi"       # bytes_decode_inline_byte_segment_window: the buffer register of hBT
 
 # kind -> (parameter regex after `h `, with {C} for the code constant; namespace of the kind and of its lemma; lemma
 # of the proof). The step kinds, the fixed-bytes window kinds and the call-block kind are in `lean/Codec/Kind/`
-# (`WindowSteps.lean`, `FixedBytesDecodeWindow*.lean`, `FixedBytesDecodeInline.lean`, `CalleeDecodeWindow.lean`); their
-# lemmas are in `lean/Codec/WindowSteps.lean`, `lean/Codec/FixedBytesDecodeWindow*.lean`, `lean/Codec/FixedBytesDecodeInline.lean`
+# (`WindowSteps.lean`, `FixedBytesDecodeWindow*.lean`, `FixedBytesDecodeInline*.lean`, `CalleeDecodeWindow.lean`); their
+# lemmas are in `lean/Codec/WindowSteps.lean`, `lean/Codec/FixedBytesDecodeWindow*.lean`, `lean/Codec/FixedBytesDecodeInline*.lean`
 # and `lean/Codec/CalleeDecodeWindow.lean`.
 STEP_KINDS = {
     "stepMoveRegisterKind": ("{C} STEP_REGISTERS STEP_REGISTERS NAT NAT", "Codec", "step_move_register"),
@@ -115,11 +121,14 @@ STEP_KINDS = {
     "bytesDecodeSegmentKindWindow": ("SIZE {C} STEP_RECEIVER_REGISTERS NAT NAT NAT INT INT INT INT INT INT INT", "Codec", "bytes_decode_segment_window"),
     "bytesDecodeSegmentOffsetZeroKindWindow": ("SIZE {C} STEP_RECEIVER_REGISTERS NAT NAT NAT INT INT INT INT INT INT", "Codec", "bytes_decode_segment_offset_zero_window"),
     "bytesDecodeInlineSegmentKindWindow": ("{C} STEP_INLINE_RECEIVER STEP_INLINE_BUFFER NAT NAT NAT INT INT INT INT INT INT", "Codec", "bytes_decode_inline_segment_window"),
+    "bytesDecodeInlineByteSegmentKindWindow": ("{C} STEP_INLINE_RECEIVER STEP_INLINE_BYTE_BUFFER NAT NAT NAT INT INT INT INT INT INT", "Codec",
+                                               "bytes_decode_inline_byte_segment_window"),
     "nestedCheckpointDecodeKindWindow": ("{C} LBL NAT NAT NAT INT INT INT INT INT", "Codec", "nested_checkpoint_decode_window"),
 }
 STEP_LEMMAS = {v[2]: v[1] for v in STEP_KINDS.values()}   # lemma -> namespace
 STEP_BLOCK = {"callDecodeSegmentKindWindow": "call", "bytesDecodeSegmentKindWindow": "segment", "bytesDecodeSegmentOffsetZeroKindWindow": "segment",
-              "bytesDecodeInlineSegmentKindWindow": "segment", "nestedCheckpointDecodeKindWindow": "nested"}
+              "bytesDecodeInlineSegmentKindWindow": "segment", "bytesDecodeInlineByteSegmentKindWindow": "segment",
+              "nestedCheckpointDecodeKindWindow": "nested"}
 LBL = r'"[^"\\\s]+"'
 COVER = re.compile(r"step coverage: (\d+) of (\d+) fields")
 SIZE = r"(?:32|48|96|20)"  # the sizes of the hypothesis `hn` of the byte segment lemmas
@@ -166,7 +175,8 @@ def strip_strings(s):
 
 
 def step_param_rx(spec, C):
-    rx = spec.replace("STEP_INLINE_RECEIVER", STEP_INLINE_RECEIVER).replace("STEP_INLINE_BUFFER", STEP_INLINE_BUFFER)
+    rx = spec.replace("STEP_INLINE_RECEIVER", STEP_INLINE_RECEIVER).replace("STEP_INLINE_BYTE_BUFFER", STEP_INLINE_BYTE_BUFFER)
+    rx = rx.replace("STEP_INLINE_BUFFER", STEP_INLINE_BUFFER)
     rx = rx.replace("STEP_REGISTERS", STEP_REGISTERS).replace("STEP_RECEIVER_REGISTERS", STEP_RECEIVER_REGISTERS).replace("INT", INT).replace("NAT", NAT)
     return rx.replace("LBL", LBL).replace("SIZE", SIZE).replace("{C}", C)
 
@@ -219,7 +229,7 @@ def check_text(text):
                 errs.append(f"{t}_kind: header is not a kind of lean/Codec/Kind: {lines[j][:160]}")
             elif kn == "callDecodeSegmentKindWindow" and step_match.group(3).split(" ")[1] not in CALLEES:
                 errs.append(f"{t}_kind: callee {step_match.group(3).split(' ')[1]} has no proved accept spec (allowed: Slot, "
-                            f"CommitteeIndex, ValidatorIndex, Epoch of consensus-types/primitives)")
+                            f"CommitteeIndex, ValidatorIndex, Epoch, Gwei, BuilderIndex of consensus-types/primitives)")
             elif kn == "nestedCheckpointDecodeKindWindow" and step_match.group(3).split(" ")[1] not in NESTED_CALLEES:
                 errs.append(f"{t}_kind: nested callee {step_match.group(3).split(' ')[1]} has no proved function specification "
                             f"(allowed: Checkpoint of proto/prysm/v1alpha1)")
@@ -433,6 +443,11 @@ STEP_INLINE_KIND = ("@Codec.bytesDecodeInlineSegmentKindWindow h Prysm.PendingPa
 STEP_INLINE_KINDS = dict(STEP_TEST_KINDS, pending_partial_withdrawal_step_Ver_segment=STEP_INLINE_KIND)
 STEP_INLINE_FIELDS = STEP_TEST_FIELDS + [("Ver", ["pending_partial_withdrawal_step_Ver_segment"])]
 GOOD_INLINE_STEPS = step_text(fields=STEP_INLINE_FIELDS, kinds=STEP_INLINE_KINDS)
+# a step file with a fifth field decoded by the 1-byte inline-copy segment (`bytesDecodeInlineByteSegmentKindWindow`)
+STEP_INLINE_BYTE_KIND = ("@Codec.bytesDecodeInlineByteSegmentKindWindow h Prysm.PendingPartialWithdrawal.Code.unmarshalSSZ Reg64.rdx Reg64.rsi 158 162 182 112 120 72 80 88 112",
+                         "bytes_decode_inline_byte_segment_window Reg64.rdx Reg64.rsi Reg64.rdi rfl (⟨rfl, rfl⟩) _ _ _ _ _ _ _ _ _ _ _ (k + 158) (k + 167) (k + 180) (k + 167) (k + 180) (k + 162) (k + 182) hqA heA hqB heB hqC heC hjl hl hjw hw hjc hend")
+STEP_INLINE_BYTE_KINDS = dict(STEP_TEST_KINDS, pending_partial_withdrawal_step_Ver_segment=STEP_INLINE_BYTE_KIND)
+GOOD_INLINE_BYTE_STEPS = step_text(fields=STEP_INLINE_FIELDS, kinds=STEP_INLINE_BYTE_KINDS)
 # a step file with a fifth field decoded by the nested Checkpoint block (`nestedCheckpointDecodeKindWindow`)
 STEP_NESTED_KIND = ('@Codec.nestedCheckpointDecodeKindWindow h Prysm.PendingPartialWithdrawal.Code.unmarshalSSZ '
                     '"github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Checkpoint.UnmarshalSSZ" 158 178 208 128 48 136 48 152',
@@ -465,6 +480,12 @@ def step_cases():
         t = STEP_INLINE_KIND[where]
         assert t.count(old) == 1, old
         return GOOD_INLINE_STEPS.replace(t, t.replace(old, new))
+
+    def bchg(old, new, where=0):
+        """GOOD_INLINE_BYTE_STEPS with the 1-byte inline kind line (where 0) or its proof line (where 1) changed."""
+        t = STEP_INLINE_BYTE_KIND[where]
+        assert t.count(old) == 1, old
+        return GOOD_INLINE_BYTE_STEPS.replace(t, t.replace(old, new))
     st = STEP_TEST_KINDS["Prysm.PendingPartialWithdrawal.Decode.generated_step_directive_51"][0]
     k2 = dict(STEP_TEST_KINDS, pending_partial_withdrawal_step_Index_segment=STEP_TEST_KINDS["pending_partial_withdrawal_step_Root_segment"])
     two_blocks = [STEP_TEST_FIELDS[0], ("Index", STEP_TEST_FIELDS[1][1] + ["pending_partial_withdrawal_step_Index_segment"]), STEP_TEST_FIELDS[2], STEP_TEST_FIELDS[3]]
@@ -488,6 +509,18 @@ def step_cases():
         ("step_seg_size_20", kchg("pending_partial_withdrawal_step_Root_segment", STEP_TEST_KINDS["pending_partial_withdrawal_step_Root_segment"][0].replace(" h 32 ", " h 20 ")), True),
         ("step_seg_size_4", kchg("pending_partial_withdrawal_step_Root_segment", STEP_TEST_KINDS["pending_partial_withdrawal_step_Root_segment"][0].replace(" h 32 ", " h 4 ")), False),
         ("step_inline_good", GOOD_INLINE_STEPS, True),
+        ("step_inline_byte_good", GOOD_INLINE_BYTE_STEPS, True),
+        ("step_inline_byte_receiver_rax", bchg("Reg64.rdx Reg64.rsi", "Reg64.rax Reg64.rsi"), False),
+        ("step_inline_byte_buffer_rbx", bchg("Reg64.rdx Reg64.rsi", "Reg64.rdx Reg64.rbx"), False),
+        ("step_inline_byte_missing_src", bchg(" 88 112", " 88"), False),
+        ("step_inline_byte_size_param", bchg(" h Prysm.", " h 1 Prysm."), False),
+        ("step_inline_byte_lemma_mismatch", bchg("bytes_decode_inline_byte_segment_window Reg64.rdx Reg64.rsi Reg64.rdi rfl (⟨rfl, rfl⟩)",
+                                                 "bytes_decode_inline_segment_window Reg64.rdx Reg64.rsi Reg64.rdi rfl (Or.inl ⟨rfl, rfl⟩)", 1), False),
+        ("step_inline_byte_kind_of_four_bytes", bchg("@Codec.bytesDecodeInlineByteSegmentKindWindow", "@Codec.bytesDecodeInlineSegmentKindWindow"), False),
+        ("step_call_callee_gwei", kchg("Prysm.PendingPartialWithdrawal.Decode.generated_step_Index_call", STEP_TEST_KINDS["Prysm.PendingPartialWithdrawal.Decode.generated_step_Index_call"][0].replace(
+            "ValidatorIndex.UnmarshalSSZ", "Gwei.UnmarshalSSZ")), True),
+        ("step_call_callee_builder_index", kchg("Prysm.PendingPartialWithdrawal.Decode.generated_step_Index_call", STEP_TEST_KINDS["Prysm.PendingPartialWithdrawal.Decode.generated_step_Index_call"][0].replace(
+            "ValidatorIndex.UnmarshalSSZ", "BuilderIndex.UnmarshalSSZ")), True),
         ("step_inline_receiver_rax", ichg("Reg64.rdx Reg64.rbx", "Reg64.rax Reg64.rbx"), False),
         ("step_inline_buffer_rdi", ichg("Reg64.rdx Reg64.rbx", "Reg64.rdx Reg64.rdi"), False),
         ("step_inline_missing_src", ichg(" 88 112", " 88"), False),
@@ -561,7 +594,8 @@ def exit_code_cases():
 WHOLE_ACCEPT_MARK = "/-! Whole accept (`decoder --whole-accept`"
 WHOLE_ACCEPT_PRIM = "github.com_OffchainLabs_prysm_v7_consensus_types_primitives."
 WHOLE_ACCEPT_CONST = {"Slot": "Prysm.Slot.Code.unmarshalSSZ", "CommitteeIndex": "Prysm.CommitteeIndex.Code.unmarshalSSZ",
-            "ValidatorIndex": "Prysm.ValidatorIndex.Code.unmarshalSSZ", "Epoch": "Prysm.Epoch.Code.unmarshalSSZ"}
+            "ValidatorIndex": "Prysm.ValidatorIndex.Code.unmarshalSSZ", "Epoch": "Prysm.Epoch.Code.unmarshalSSZ",
+            "Gwei": "Prysm.Gwei.Code.unmarshalSSZ", "BuilderIndex": "Prysm.BuilderIndex.Code.unmarshalSSZ"}
 WHOLE_ACCEPT_HDR = re.compile(r"Generated by `gen/generator/generator\.py decoder` from `([^`]+)`\n\(sha256 `([0-9a-f]{64})`\) and `([^`]+)` "
                     r"\(sha256 `([0-9a-f]{64})`, type `([^`]+)`\)")
 
@@ -594,7 +628,7 @@ def whole_accept_ir(ir_text, tname):
     for f in t["ir"]["fields"]:
         v = f["v"]
         if v.get("k") == "vector" and v.get("elem", {}).get("k") == "byte" and v.get("go_type") == "[]byte" \
-                and v.get("size") in (4, 20, 32, 48, 96) and v.get("fixed_size") == v.get("size") and not v.get("variable"):
+                and v.get("size") in (1, 4, 20, 32, 48, 96) and v.get("fixed_size") == v.get("size") and not v.get("variable"):
             kd, cal = f".bytes {v['size']}", None
         elif v.get("k") == "uint" and v.get("bits") == 64 and v.get("go_type") == "uint64" and v.get("fixed_size") == 8:
             kd, cal = ".uint64", None
@@ -648,7 +682,8 @@ def whole_accept_expect(dirs, fields, sz):
     # the accept path
     R = {}
     written, callees, events = {}, [], {}
-    n_ms = n_cp = 0   # makeslice calls; byte copies (a memmove call, or the 32-bit store `mov %eT,(%rax)` of a 4-byte field)
+    n_ms = n_cp = 0   # makeslice calls; byte copies (a memmove call, the 32-bit store `mov %eT,(%rax)` of a 4-byte field, or
+    #                   the 8-bit store `mov %Tb,(%rax)` of a 1-byte field)
     last_call = None
     last_nested = None
     has_rt = has_call = False
@@ -729,8 +764,8 @@ def whole_accept_expect(dirs, fields, sz):
             prev = d
             i += 1
             continue
-        if re.fullmatch(r"mov %e[a-z]{2},\(%rax\)", d) and R.get("rax") == ("ptr", n_ms - 1):
-            # the inline copy of a 4-byte field into the new slice: a copy, not a receiver store
+        if re.fullmatch(r"mov %(?:e[a-z]{2}|[abcd]l|sil|dil),\(%rax\)", d) and R.get("rax") == ("ptr", n_ms - 1):
+            # the inline copy of a 4-byte or 1-byte field into the new slice: a copy, not a receiver store
             n_cp += 1
             prev = d
             i += 1
@@ -1079,7 +1114,7 @@ def check_whole_accept(text, kr=None, expect=None):
 
 
 # ---- rule 12 selftest controls
-# the layouts of four real types, transcribed by hand as constructor text; the recomputation from the real `.S` / IR
+# the layouts of six real types, transcribed by hand as constructor text; the recomputation from the real `.S` / IR
 # must give exactly these
 WHOLE_ACCEPT_HAND = {
     "VoluntaryExit": ("link-set", "(Codec.DecoderFrameLayout.mk [Prysm.Epoch.Code.unmarshalSSZ, Prysm.ValidatorIndex.Code.unmarshalSSZ] 7 [(0, 8), (1, 8), (2, 8), "
@@ -1104,6 +1139,12 @@ WHOLE_ACCEPT_HAND = {
              "(.original 8)] (some ⟨true, 8, 8, 80⟩) 72 true [.fixed 24, .low] [.at (.below 8) (.reg .rbp), .at (.above 8) (.reg .rax), "
              ".at (.above 16) (.reg .rbx), .at (.above 32) (.reg .rdi), .at (.below 64) (.existential 0), .at (.below 72) (.ret 77), "
              ".low (.existential 1)] 64)"),
+    "Builder": ("link-set", "(Codec.DecoderFrameLayout.mk [Prysm.Gwei.Code.unmarshalSSZ, Prysm.Epoch.Code.unmarshalSSZ] 10 [(0, 8), (1, 8), (2, 8), "
+                "(3, 8), (4, 8), (5, 8), (6, 8), (7, 8), (8, 8)] [.at (.below 8) (.original 0), .at (.above 8) (.original 1), .at (.above 16) "
+                "(.original 2), .at (.above 32) (.original 3), .at (.below 104) (.original 4), .at (.below 96) (.original 5), .at (.below 88) "
+                "(.original 6), .at (.below 16) (.original 7), .at (.below 112) (.original 8), .low (.original 9)] (some ⟨true, 8, 9, 120⟩) 112 "
+                "true [.fixed 24, .low] [.at (.below 8) (.reg .rbp), .at (.above 8) (.reg .rax), .at (.above 16) (.reg .rbx), .at (.above 32) "
+                "(.reg .rdi), .at (.below 104) (.existential 0), .at (.below 16) (.ptr 2), .at (.below 112) (.ret 194), .low (.existential 1)] 104)"),
     "SyncCommitteeMessage": ("link-set", "(Codec.DecoderFrameLayout.mk [Prysm.Slot.Code.unmarshalSSZ, Prysm.ValidatorIndex.Code.unmarshalSSZ] 12 [(0, 8), (1, 8), "
                              "(2, 8), (3, 8), (4, 8), (5, 8), (6, 8), (7, 8), (8, 8), (9, 8), (10, 8)] [.at (.below 8) (.original 0), .at "
                              "(.above 8) (.original 1), .at (.above 16) (.original 2), .at (.above 32) (.original 3), .at (.below 104) (.original 4), .at (.below "
@@ -1331,6 +1372,16 @@ def whole_accept_selftest():
         fields, sz = whole_accept_ir(iraw.decode(), "v1alpha1.Fork")
         E = whole_accept_expect(dirs, fields, sz)
         bad.append(("whole_accept_code_inline_copy_mutant", f"not refused: {E['pcs']}"))
+    except WholeAcceptMismatch:
+        pass
+    # the code mutated: the 8-bit copy of the 1-byte field Version of Builder removed -> the recomputation refuses (no field event)
+    n += 1
+    try:
+        sp, sraw, iraw = whole_accept_inputs("Builder", "link-set")
+        dirs = [l.strip() for l in sraw.decode("ascii").split("\n") if l.strip() and l.strip() != "mov %dil,(%rax)"]
+        fields, sz = whole_accept_ir(iraw.decode(), "v1alpha1.Builder")
+        E = whole_accept_expect(dirs, fields, sz)
+        bad.append(("whole_accept_code_inline_byte_copy_mutant", f"not refused: {E['pcs']}"))
     except WholeAcceptMismatch:
         pass
     sp, sraw, iraw = whole_accept_inputs("VoluntaryExit", "link-set")

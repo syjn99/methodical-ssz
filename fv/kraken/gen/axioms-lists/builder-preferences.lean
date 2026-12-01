@@ -4,6 +4,7 @@ import Prysm.BuilderPreferences.GeneratedEncodeFastPathSpec
 import Prysm.BuilderPreferences.Code
 import Prysm.BuilderPreferences.GeneratedEncodeFastPath
 import Prysm.BuilderPreferences.WitnessGeneratedEncodeFastPath
+import Prysm.BuilderPreferences.GeneratedDecodeAccept
 
 /-! Hand list of the `BuilderPreferences` declarations for `gen/checks/axioms_gate.py`.
 Each name must be in the declaration dump and use only the standard axioms. -/
@@ -72,3 +73,20 @@ Each name must be in the declaration dump and use only the standard axioms. -/
 #print axioms Prysm.BuilderPreferences.Witness.GeneratedEncodeFastPath.mem
 #print axioms Prysm.BuilderPreferences.Witness.GeneratedEncodeFastPath.word_bytes
 #print axioms Prysm.BuilderPreferences.Witness.GeneratedEncodeFastPath.zeros
+#print axioms Prysm.BuilderPreferences.Code.unmarshalSSZ.eq_1
+#print axioms Prysm.BuilderPreferences.Decode.generated_MaxExecutionPayment_call
+#print axioms Prysm.BuilderPreferences.Decode.generated_MaxExecutionPayment_call_kind
+#print axioms Prysm.BuilderPreferences.Decode.generated_accept
+#print axioms Prysm.BuilderPreferences.Decode.generated_accept_kind
+#print axioms Prysm.BuilderPreferences.Decode.generated_directive_12
+#print axioms Prysm.BuilderPreferences.Decode.generated_directive_12_kind
+#print axioms Prysm.BuilderPreferences.Decode.generated_directive_13
+#print axioms Prysm.BuilderPreferences.Decode.generated_directive_13_kind
+#print axioms Prysm.BuilderPreferences.Decode.generated_epilogue
+#print axioms Prysm.BuilderPreferences.Decode.generated_epilogue_kind
+#print axioms Prysm.BuilderPreferences.Decode.generated_field_1
+#print axioms Prysm.BuilderPreferences.Decode.generated_field_1_kind
+#print axioms Prysm.BuilderPreferences.Decode.generated_head
+#print axioms Prysm.BuilderPreferences.Decode.generated_head_kind
+#print axioms Prysm.BuilderPreferences.Decode.generated_reject
+#print axioms Prysm.BuilderPreferences.Decode.generated_reject_kind

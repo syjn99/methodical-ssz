@@ -21,11 +21,13 @@ Cases (ids `whole-accept-*`; mutated `.S` / IR copies in <work-dir> only):
    size-error block, a stack store of an input value, a load from a stack slot outside the layout, interleaved
    fields: the Withdrawal set-up changed, the first field store moved or removed, a derived address stored to a frame slot
    in a block, an interleaved boundary before a byte field); the 4-byte inline copy (copy removed or 64-bit, source offset, write-barrier branch, length, buffer
-   register or slot, pointer store) and the 20-byte memmove size; the nested Checkpoint block of AttestationData (type word,
+   register or slot, pointer store) and the 20-byte memmove size; the 1-byte inline copy of Builder (copy removed, 32-bit
+   or 16-bit, source offset, write-barrier branch, length, buffer or temporary register, buffer slot, pointer store,
+   makeslice size), the Gwei callee replaced by Epoch; the nested Checkpoint block of AttestationData (type word,
    pointer store offset, callee, size immediate, buffer and length offsets, write-barrier branch, receiver slot, a nil
    test, the IR Go offset and container); statement-level IR mutants (a wrong Go offset, a wrong size, the field order swapped, a Go offset that
    the code matches but that is not the kind's running sum). Valid variants (an extra harmless move, another valid
-   set-up order, a `nop` after `callq runtime.newobject`): exit 0 and kindcheck PASS.
+   set-up order, a `nop` after `callq runtime.newobject`, a `nop` inside the 1-byte copy): exit 0 and kindcheck PASS.
  - whole-accept-fail-closed-*: fail-closed. A harness imports the working-tree `generator.py`, takes its `whole-accept` module (`whole_accept_module()`),
    monkeypatches it and calls `main()`: an unexpected exception, SystemExit(0) and a WholeAcceptRefuse injected in the step
    front end, the recomputed walk / epilogue, the head / epilogue / reject specification, every step rendering, every
@@ -246,6 +248,33 @@ WHOLE_ACCEPT_MUT = [
      rv([(30, "mov 0x50(%rsp),%rsi", "mov 0x48(%rsp),%rsi")]), None, 2),
     ("whole-accept-epilogue-four-nops", "Fork: four `nop`s between `pop %rbp` and `retq` of the accept epilogue (at most three)", "Fork",
      rv([(109, "nop", ["nop", "nop", "nop", "nop"])]), None, 2),
+    # 1-byte fields (the 1-byte inline-copy segment, Builder Version) and the Gwei callee (Builder Balance)
+    ("whole-accept-inline-byte-copy-missing", "Builder Version: the 8-bit store `mov %dil,(%rax)` removed", "Builder",
+     rv([(67, "mov %dil,(%rax)", None)]), None, 2),
+    ("whole-accept-inline-byte-copy-32", "Builder Version: a 32-bit copy `mov 0x30(%rsi),%edi; mov %edi,(%rax)` (size 1)", "Builder",
+     rv([(66, "movzbl 0x30(%rsi),%edi", "mov 0x30(%rsi),%edi"), (67, "mov %dil,(%rax)", "mov %edi,(%rax)")]), None, 2),
+    ("whole-accept-inline-byte-copy-16", "Builder Version: a 16-bit load `movzwl 0x30(%rsi),%edi`", "Builder",
+     rv([(66, "movzbl 0x30(%rsi),%edi", "movzwl 0x30(%rsi),%edi")]), None, 2),
+    ("whole-accept-inline-byte-source-offset", "Builder Version: `movzbl 0x31(%rsi),%edi` (IR SSZ offset 48)", "Builder",
+     rv([(66, "movzbl 0x30(%rsi),%edi", "movzbl 0x31(%rsi),%edi")]), None, 2),
+    ("whole-accept-inline-byte-je-to-jne", "Builder Version: the write-barrier test `jne` (the copy tail runs on the barrier path)", "Builder",
+     rv([(71, "UnmarshalSSZ_14f", "jne L_github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Builder.UnmarshalSSZ_14f")]), None, 2),
+    ("whole-accept-inline-byte-len-imm", "Builder Version: `movq $0x2,0x28(%rdx)` after the copy (size 1)", "Builder",
+     rv([(68, "movq $0x1,0x28(%rdx)", "movq $0x2,0x28(%rdx)")]), None, 2),
+    ("whole-accept-inline-byte-makeslice-size", "Builder Version: `mov $0x2,%ecx` before makeslice (size 1)", "Builder",
+     rv([(52, "mov $0x1,%ecx", "mov $0x2,%ecx")]), None, 2),
+    ("whole-accept-inline-byte-buffer-register", "Builder Version: buffer in rbx (`mov 0x78(%rsp),%rbx; movzbl 0x30(%rbx),%edi`, no lemma case)",
+     "Builder", rv([(65, "mov 0x78(%rsp),%rsi", "mov 0x78(%rsp),%rbx"), (66, "movzbl 0x30(%rsi),%edi", "movzbl 0x30(%rbx),%edi")]), None, 2),
+    ("whole-accept-inline-byte-temporary", "Builder Version: the byte store `mov %sil,(%rax)` of another register than the load", "Builder",
+     rv([(67, "mov %dil,(%rax)", "mov %sil,(%rax)")]), None, 2),
+    ("whole-accept-inline-byte-pointer-store", "Builder Version: pointer store after the barrier at Go offset 40 (IR 32)", "Builder",
+     rv([(77, "mov %rax,0x20(%rdx)", "mov %rax,0x28(%rdx)")]), None, 2),
+    ("whole-accept-inline-byte-buffer-not-home", "Builder Version: buffer reload from 0x70(%rsp) (the receiver slot)", "Builder",
+     rv([(65, "mov 0x78(%rsp),%rsi", "mov 0x70(%rsp),%rsi")]), None, 2),
+    ("whole-accept-ir-size-1", "IR: Builder Version of 20 bytes and ExecutionAddress of 1 byte (code 1 and 20)", "Builder",
+     None, ir_sizes({"Version": 20, "ExecutionAddress": 1}), 2),
+    ("whole-accept-callee-gwei-to-epoch", "Builder Balance: the Gwei call replaced by an Epoch call (IR callee Gwei)", "Builder",
+     rv([(119, "Gwei.UnmarshalSSZ", "callq github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Epoch.UnmarshalSSZ")]), None, 2),
     ("whole-accept-ir-size-4", "IR: ForkData CurrentVersion of 32 bytes and GenesisValidatorsRoot of 4 bytes (code 4 and 32)", "ForkData",
      None, ir_sizes({"CurrentVersion": 32, "GenesisValidatorsRoot": 4}), 2),
     ("whole-accept-memmove-size-20", "WithdrawalRequest SourceAddress: `mov $0x13,%ecx` before memmove (size 20)", "WithdrawalRequest",
@@ -284,6 +313,8 @@ WHOLE_ACCEPT_MUT = [
      rv([(19, "mov %rsi,%rax", ("before", ["nop"]))]), None, 0),
     ("whole-accept-inline-valid-nop", "Fork PreviousVersion: a `nop` between the 32-bit load and the 32-bit store", "Fork",
      rv([(32, "mov %edi,(%rax)", ("before", ["nop"]))]), None, 0),
+    ("whole-accept-inline-byte-valid-nop", "Builder Version: a `nop` between the 8-bit load and the 8-bit store", "Builder",
+     rv([(67, "mov %dil,(%rax)", ("before", ["nop"]))]), None, 0),
     ("whole-accept-epilogue-valid-no-nop", "Fork: the `nop` between `pop %rbp` and `retq` removed", "Fork",
      rv([(109, "nop", None)]), None, 0),
     ("whole-accept-nested-valid-nop", "AttestationData Source: a `nop` between `callq runtime.newobject` and the write-barrier test",
@@ -477,7 +508,7 @@ pathlib.Path(ARGV[3]).write_text(json.dumps(res) + "\n")
 
 
 WHOLE_ACCEPT_FAIL_CLOSED_KEYS = ("PendingDeposit", "SyncCommitteeMessage", "VoluntaryExit", "PowBlock", "ValidatorBalance", "Fork", "Withdrawal",
-                                 "AttestationData")
+                                 "AttestationData", "Builder")
 
 
 def whole_accept_fc_cases(work, new, keys=None):

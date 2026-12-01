@@ -15,6 +15,8 @@ import Codec.FixedBytesDecodeWindow
 import Codec.FixedBytesDecodeWindowOffsetZero
 import Codec.FixedBytesDecodeInline
 import Codec.Kind.FixedBytesDecodeInline
+import Codec.FixedBytesDecodeInlineByte
+import Codec.Kind.FixedBytesDecodeInlineByte
 import Codec.EncodeInlineCopy
 import Codec.Kind.CalleeDecodeWindow
 import Codec.CalleeDecodeWindow
@@ -158,6 +160,9 @@ Each name must be in the declaration dump and use only the standard axioms. -/
 #print axioms Codec.bytes_decode_inline_window_rdx_rbx_rsi
 #print axioms Codec.bytes_decode_inline_segment_window
 #print axioms Codec.bytesDecodeInlineSegmentKindWindow_of
+#print axioms Codec.bytes_decode_inline_byte_window_rdx_rsi_rdi
+#print axioms Codec.bytes_decode_inline_byte_segment_window
+#print axioms Codec.bytesDecodeInlineByteSegmentKindWindow_of
 #print axioms Codec.callDecodeSegmentKindWindow_of
 #print axioms Codec.call_decode_segment_window
 #print axioms Codec.decode_prologue_segment

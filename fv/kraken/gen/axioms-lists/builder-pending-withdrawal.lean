@@ -1,5 +1,6 @@
 import Prysm.BuilderPendingWithdrawal.Code
 import Prysm.BuilderPendingWithdrawal.GeneratedEncodeFastPath
+import Prysm.BuilderPendingWithdrawal.GeneratedDecodeAccept
 
 /-! Hand list of the `BuilderPendingWithdrawal` declarations for `gen/checks/axioms_gate.py`.
 Each name must be in the declaration dump and use only the standard axioms. -/
@@ -20,3 +21,58 @@ Each name must be in the declaration dump and use only the standard axioms. -/
 #print axioms Prysm.BuilderPendingWithdrawal.Encode.generated_head
 #print axioms Prysm.BuilderPendingWithdrawal.Encode.generated_head_kind
 #print axioms Prysm.BuilderPendingWithdrawal.Encode.generated_layout
+#print axioms Prysm.BuilderPendingWithdrawal.Code.unmarshalSSZ.eq_1
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_Amount_call
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_Amount_call_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_BuilderIndex_call
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_BuilderIndex_call_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_FeeRecipient_segment
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_FeeRecipient_segment_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_accept
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_accept_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_38
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_38_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_39
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_39_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_47
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_47_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_48
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_48_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_49
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_49_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_50
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_50_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_51
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_51_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_52
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_52_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_53
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_53_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_54
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_54_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_86
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_86_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_87
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_87_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_88
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_88_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_89
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_89_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_90
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_90_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_91
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_91_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_92
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_directive_92_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_epilogue
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_epilogue_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_field_1
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_field_1_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_field_2
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_field_2_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_field_3
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_field_3_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_head
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_head_kind
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_reject
+#print axioms Prysm.BuilderPendingWithdrawal.Decode.generated_reject_kind
