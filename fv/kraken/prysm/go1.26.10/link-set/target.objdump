@@ -1,3 +1,63 @@
+TEXT github.com/OffchainLabs/prysm/v7/consensus-types/primitives.(*BuilderIndex).UnmarshalSSZ(SB) github.com/OffchainLabs/prysm/v7/consensus-types/primitives/builder_index.go
+  builder_index.go:38	0x69dea0		493b6610		CMPQ SP, 0x10(R14)                   // cmp 0x10(%r14),%rsp								
+  builder_index.go:38	0x69dea4		0f86c2000000		JBE 0x69df6c                         // jbe 0x69df6c									
+  builder_index.go:38	0x69deaa		55			PUSHQ BP                             // push %rbp									
+  builder_index.go:38	0x69deab		4889e5			MOVQ SP, BP                          // mov %rsp,%rbp									
+  builder_index.go:38	0x69deae		4883ec48		SUBQ $0x48, SP                       // sub $0x48,%rsp									
+  builder_index.go:38	0x69deb2		48895c2460		MOVQ BX, 0x60(SP)                    // mov %rbx,0x60(%rsp)								
+  builder_index.go:38	0x69deb7		660f1f840000000000	NOPW 0(AX)(AX*1)                     // nopw (%rax,%rax,1)								
+  builder_index.go:39	0x69dec0		4883f908		CMPQ CX, $0x8                        // cmp $0x8,%rcx									
+  builder_index.go:39	0x69dec4		0f8491000000		JE 0x69df5b                          // je 0x69df5b									
+  builder_index.go:40	0x69deca		488d542428		LEAQ 0x28(SP), DX                    // lea 0x28(%rsp),%rdx								
+  builder_index.go:40	0x69decf		440f113a		MOVUPS X15, 0(DX)                    // movups %xmm15,(%rdx)								
+  builder_index.go:40	0x69ded3		440f117a10		MOVUPS X15, 0x10(DX)                 // movups %xmm15,0x10(%rdx)							
+  builder_index.go:40	0x69ded8		488d15e1ca4400		LEAQ 0x44cae1(IP), DX                // lea 0x44cae1(%rip),%rdx								
+  builder_index.go:40	0x69dedf		4889542428		MOVQ DX, 0x28(SP)                    // mov %rdx,0x28(%rsp)								
+  builder_index.go:40	0x69dee4		488d1515656800		LEAQ 0x686515(IP), DX                // lea 0x686515(%rip),%rdx								
+  builder_index.go:40	0x69deeb		4889542430		MOVQ DX, 0x30(SP)                    // mov %rdx,0x30(%rsp)								
+  builder_index.go:40	0x69def0		4889c8			MOVQ CX, AX                          // mov %rcx,%rax									
+  builder_index.go:40	0x69def3		e80884deff		CALL runtime.convT64(SB)             // callq 0x486300									
+  builder_index.go:40	0x69def8		488d0dc1ca4400		LEAQ 0x44cac1(IP), CX                // lea 0x44cac1(%rip),%rcx								
+  builder_index.go:40	0x69deff		48894c2438		MOVQ CX, 0x38(SP)                    // mov %rcx,0x38(%rsp)								
+  builder_index.go:40	0x69df04		4889442440		MOVQ AX, 0x40(SP)                    // mov %rax,0x40(%rsp)								
+  errors.go:26		0x69df09		488d05cb775b00		LEAQ 0x5b77cb(IP), AX                // lea 0x5b77cb(%rip),%rax								
+  errors.go:26		0x69df10		bb28000000		MOVL $0x28, BX                       // mov $0x28,%ebx									
+  errors.go:26		0x69df15		488d4c2428		LEAQ 0x28(SP), CX                    // lea 0x28(%rsp),%rcx								
+  errors.go:26		0x69df1a		bf02000000		MOVL $0x2, DI                        // mov $0x2,%edi									
+  errors.go:26		0x69df1f		4889fe			MOVQ DI, SI                          // mov %rdi,%rsi									
+  errors.go:26		0x69df22		e819c9e6ff		CALL fmt.errorf(SB)                  // callq 0x50a840									
+  errors.go:26		0x69df27		4885c0			TESTQ AX, AX                         // test %rax,%rax									
+  errors.go:26		0x69df2a		7529			JNE 0x69df55                         // jne 0x69df55									
+  errors.go:31		0x69df2c		90			NOPL                                 // nop										
+  errors.go:65		0x69df2d		488d05cc854b00		LEAQ 0x4b85cc(IP), AX                // lea 0x4b85cc(%rip),%rax								
+  errors.go:65		0x69df34		e8a775d8ff		CALL runtime.newobject(SB)           // callq 0x4254e0									
+  errors.go:65		0x69df39		48c7400828000000	MOVQ $0x28, 0x8(AX)                  // movq $0x28,0x8(%rax)								
+  errors.go:65		0x69df41		488d0d93775b00		LEAQ 0x5b7793(IP), CX                // lea 0x5b7793(%rip),%rcx								
+  errors.go:65		0x69df48		488908			MOVQ CX, 0(AX)                       // mov %rcx,(%rax)									
+  builder_index.go:40	0x69df4b		4889c3			MOVQ AX, BX                          // mov %rax,%rbx									
+  builder_index.go:40	0x69df4e		488d052bb76800		LEAQ go:itab.*errors.errorString,error(SB), AX // lea 0x68b72b(%rip),%rax						
+  builder_index.go:40	0x69df55		4883c448		ADDQ $0x48, SP                       // add $0x48,%rsp									
+  builder_index.go:40	0x69df59		5d			POPQ BP                              // pop %rbp									
+  builder_index.go:40	0x69df5a		c3			RET                                  // retq										
+  binary.go:117		0x69df5b		488b0b			MOVQ 0(BX), CX                       // mov (%rbx),%rcx									
+  sszuint64.go:24	0x69df5e		90			NOPL                                 // nop										
+  builder_index.go:42	0x69df5f		488908			MOVQ CX, 0(AX)                       // mov %rcx,(%rax)									
+  builder_index.go:43	0x69df62		31c0			XORL AX, AX                          // xor %eax,%eax									
+  builder_index.go:43	0x69df64		31db			XORL BX, BX                          // xor %ebx,%ebx									
+  builder_index.go:43	0x69df66		4883c448		ADDQ $0x48, SP                       // add $0x48,%rsp									
+  builder_index.go:43	0x69df6a		5d			POPQ BP                              // pop %rbp									
+  builder_index.go:43	0x69df6b		c3			RET                                  // retq										
+  builder_index.go:38	0x69df6c		4889442408		MOVQ AX, 0x8(SP)                     // mov %rax,0x8(%rsp)								
+  builder_index.go:38	0x69df71		48895c2410		MOVQ BX, 0x10(SP)                    // mov %rbx,0x10(%rsp)								
+  builder_index.go:38	0x69df76		48894c2418		MOVQ CX, 0x18(SP)                    // mov %rcx,0x18(%rsp)								
+  builder_index.go:38	0x69df7b		48897c2420		MOVQ DI, 0x20(SP)                    // mov %rdi,0x20(%rsp)								
+  builder_index.go:38	0x69df80		e83b05dfff		CALL runtime.morestack_noctxt.abi0(SB) // callq 0x48e4c0								
+  builder_index.go:38	0x69df85		488b442408		MOVQ 0x8(SP), AX                     // mov 0x8(%rsp),%rax								
+  builder_index.go:38	0x69df8a		488b5c2410		MOVQ 0x10(SP), BX                    // mov 0x10(%rsp),%rbx								
+  builder_index.go:38	0x69df8f		488b4c2418		MOVQ 0x18(SP), CX                    // mov 0x18(%rsp),%rcx								
+  builder_index.go:38	0x69df94		488b7c2420		MOVQ 0x20(SP), DI                    // mov 0x20(%rsp),%rdi								
+  builder_index.go:38	0x69df99		e902ffffff		JMP github.com/OffchainLabs/prysm/v7/consensus-types/primitives.(*BuilderIndex).UnmarshalSSZ(SB) // jmpq 0x69dea0	
+
 TEXT github.com/OffchainLabs/prysm/v7/consensus-types/primitives.(*CommitteeIndex).UnmarshalSSZ(SB) github.com/OffchainLabs/prysm/v7/consensus-types/primitives/committee_index.go
   committee_index.go:28	0x69e2e0		493b6610		CMPQ SP, 0x10(R14)                   // cmp 0x10(%r14),%rsp								
   committee_index.go:28	0x69e2e4		0f86c2000000		JBE 0x69e3ac                         // jbe 0x69e3ac									
@@ -526,6 +586,66 @@ TEXT github.com/OffchainLabs/prysm/v7/consensus-types/primitives.(*ValidatorInde
   validator.go:90	0x6a0120		488b4c2418		MOVQ 0x18(SP), CX                    // mov 0x18(%rsp),%rcx								
   validator.go:90	0x6a0125		488b7c2420		MOVQ 0x20(SP), DI                    // mov 0x20(%rsp),%rdi								
   validator.go:90	0x6a012a		e951ffffff		JMP github.com/OffchainLabs/prysm/v7/consensus-types/primitives.(*ValidatorIndex).MarshalSSZTo(SB) // jmpq 0x6a0080	
+
+TEXT github.com/OffchainLabs/prysm/v7/consensus-types/primitives.(*Gwei).UnmarshalSSZ(SB) github.com/OffchainLabs/prysm/v7/consensus-types/primitives/wei.go
+  wei.go:38		0x6a03c0		493b6610		CMPQ SP, 0x10(R14)                   // cmp 0x10(%r14),%rsp							
+  wei.go:38		0x6a03c4		0f86c2000000		JBE 0x6a048c                         // jbe 0x6a048c								
+  wei.go:38		0x6a03ca		55			PUSHQ BP                             // push %rbp								
+  wei.go:38		0x6a03cb		4889e5			MOVQ SP, BP                          // mov %rsp,%rbp								
+  wei.go:38		0x6a03ce		4883ec48		SUBQ $0x48, SP                       // sub $0x48,%rsp								
+  wei.go:38		0x6a03d2		48895c2460		MOVQ BX, 0x60(SP)                    // mov %rbx,0x60(%rsp)							
+  wei.go:38		0x6a03d7		660f1f840000000000	NOPW 0(AX)(AX*1)                     // nopw (%rax,%rax,1)							
+  wei.go:39		0x6a03e0		4883f908		CMPQ CX, $0x8                        // cmp $0x8,%rcx								
+  wei.go:39		0x6a03e4		0f8491000000		JE 0x6a047b                          // je 0x6a047b								
+  wei.go:40		0x6a03ea		488d542428		LEAQ 0x28(SP), DX                    // lea 0x28(%rsp),%rdx							
+  wei.go:40		0x6a03ef		440f113a		MOVUPS X15, 0(DX)                    // movups %xmm15,(%rdx)							
+  wei.go:40		0x6a03f3		440f117a10		MOVUPS X15, 0x10(DX)                 // movups %xmm15,0x10(%rdx)						
+  wei.go:40		0x6a03f8		488d15c1a54400		LEAQ 0x44a5c1(IP), DX                // lea 0x44a5c1(%rip),%rdx							
+  wei.go:40		0x6a03ff		4889542428		MOVQ DX, 0x28(SP)                    // mov %rdx,0x28(%rsp)							
+  wei.go:40		0x6a0404		488d15f53f6800		LEAQ 0x683ff5(IP), DX                // lea 0x683ff5(%rip),%rdx							
+  wei.go:40		0x6a040b		4889542430		MOVQ DX, 0x30(SP)                    // mov %rdx,0x30(%rsp)							
+  wei.go:40		0x6a0410		4889c8			MOVQ CX, AX                          // mov %rcx,%rax								
+  wei.go:40		0x6a0413		e8e85edeff		CALL runtime.convT64(SB)             // callq 0x486300								
+  wei.go:40		0x6a0418		488d0da1a54400		LEAQ 0x44a5a1(IP), CX                // lea 0x44a5a1(%rip),%rcx							
+  wei.go:40		0x6a041f		48894c2438		MOVQ CX, 0x38(SP)                    // mov %rcx,0x38(%rsp)							
+  wei.go:40		0x6a0424		4889442440		MOVQ AX, 0x40(SP)                    // mov %rax,0x40(%rsp)							
+  errors.go:26		0x6a0429		488d05ab525b00		LEAQ 0x5b52ab(IP), AX                // lea 0x5b52ab(%rip),%rax							
+  errors.go:26		0x6a0430		bb28000000		MOVL $0x28, BX                       // mov $0x28,%ebx								
+  errors.go:26		0x6a0435		488d4c2428		LEAQ 0x28(SP), CX                    // lea 0x28(%rsp),%rcx							
+  errors.go:26		0x6a043a		bf02000000		MOVL $0x2, DI                        // mov $0x2,%edi								
+  errors.go:26		0x6a043f		4889fe			MOVQ DI, SI                          // mov %rdi,%rsi								
+  errors.go:26		0x6a0442		e8f9a3e6ff		CALL fmt.errorf(SB)                  // callq 0x50a840								
+  errors.go:26		0x6a0447		4885c0			TESTQ AX, AX                         // test %rax,%rax								
+  errors.go:26		0x6a044a		7529			JNE 0x6a0475                         // jne 0x6a0475								
+  errors.go:31		0x6a044c		90			NOPL                                 // nop									
+  errors.go:65		0x6a044d		488d05ac604b00		LEAQ 0x4b60ac(IP), AX                // lea 0x4b60ac(%rip),%rax							
+  errors.go:65		0x6a0454		e88750d8ff		CALL runtime.newobject(SB)           // callq 0x4254e0								
+  errors.go:65		0x6a0459		48c7400828000000	MOVQ $0x28, 0x8(AX)                  // movq $0x28,0x8(%rax)							
+  errors.go:65		0x6a0461		488d0d73525b00		LEAQ 0x5b5273(IP), CX                // lea 0x5b5273(%rip),%rcx							
+  errors.go:65		0x6a0468		488908			MOVQ CX, 0(AX)                       // mov %rcx,(%rax)								
+  wei.go:40		0x6a046b		4889c3			MOVQ AX, BX                          // mov %rax,%rbx								
+  wei.go:40		0x6a046e		488d050b926800		LEAQ go:itab.*errors.errorString,error(SB), AX // lea 0x68920b(%rip),%rax					
+  wei.go:40		0x6a0475		4883c448		ADDQ $0x48, SP                       // add $0x48,%rsp								
+  wei.go:40		0x6a0479		5d			POPQ BP                              // pop %rbp								
+  wei.go:40		0x6a047a		c3			RET                                  // retq									
+  binary.go:117		0x6a047b		488b0b			MOVQ 0(BX), CX                       // mov (%rbx),%rcx								
+  sszuint64.go:24	0x6a047e		90			NOPL                                 // nop									
+  wei.go:42		0x6a047f		488908			MOVQ CX, 0(AX)                       // mov %rcx,(%rax)								
+  wei.go:43		0x6a0482		31c0			XORL AX, AX                          // xor %eax,%eax								
+  wei.go:43		0x6a0484		31db			XORL BX, BX                          // xor %ebx,%ebx								
+  wei.go:43		0x6a0486		4883c448		ADDQ $0x48, SP                       // add $0x48,%rsp								
+  wei.go:43		0x6a048a		5d			POPQ BP                              // pop %rbp								
+  wei.go:43		0x6a048b		c3			RET                                  // retq									
+  wei.go:38		0x6a048c		4889442408		MOVQ AX, 0x8(SP)                     // mov %rax,0x8(%rsp)							
+  wei.go:38		0x6a0491		48895c2410		MOVQ BX, 0x10(SP)                    // mov %rbx,0x10(%rsp)							
+  wei.go:38		0x6a0496		48894c2418		MOVQ CX, 0x18(SP)                    // mov %rcx,0x18(%rsp)							
+  wei.go:38		0x6a049b		48897c2420		MOVQ DI, 0x20(SP)                    // mov %rdi,0x20(%rsp)							
+  wei.go:38		0x6a04a0		e81be0deff		CALL runtime.morestack_noctxt.abi0(SB) // callq 0x48e4c0							
+  wei.go:38		0x6a04a5		488b442408		MOVQ 0x8(SP), AX                     // mov 0x8(%rsp),%rax							
+  wei.go:38		0x6a04aa		488b5c2410		MOVQ 0x10(SP), BX                    // mov 0x10(%rsp),%rbx							
+  wei.go:38		0x6a04af		488b4c2418		MOVQ 0x18(SP), CX                    // mov 0x18(%rsp),%rcx							
+  wei.go:38		0x6a04b4		488b7c2420		MOVQ 0x20(SP), DI                    // mov 0x20(%rsp),%rdi							
+  wei.go:38		0x6a04b9		e902ffffff		JMP github.com/OffchainLabs/prysm/v7/consensus-types/primitives.(*Gwei).UnmarshalSSZ(SB) // jmpq 0x6a03c0	
 
 TEXT github.com/OffchainLabs/prysm/v7/proto/engine/v1.(*BuilderDepositRequest).MarshalSSZTo(SB) github.com/OffchainLabs/prysm/v7/proto/engine/v1/engine.ssz.go
   engine.ssz.go:438	0x7c6e40		4c8d6424f0		LEAQ -0x10(SP), R12                  // lea -0x10(%rsp),%r12							

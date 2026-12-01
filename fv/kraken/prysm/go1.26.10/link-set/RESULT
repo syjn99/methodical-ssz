@@ -1,3 +1,4 @@
+PASS (a) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.BuilderIndex.UnmarshalSSZ: 58 instructions, 254 bytes, symtab/objdump/LLVM/ELF bytes and labels agree
 PASS (a) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.CommitteeIndex.UnmarshalSSZ: 58 instructions, 254 bytes, symtab/objdump/LLVM/ELF bytes and labels agree
 PASS (a) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.CommitteeIndex.MarshalSSZTo: 47 instructions, 175 bytes, symtab/objdump/LLVM/ELF bytes and labels agree
 PASS (a) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.CommitteeIndex.MarshalSSZ: 25 instructions, 91 bytes, symtab/objdump/LLVM/ELF bytes and labels agree
@@ -12,6 +13,7 @@ PASS (a) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Slot.Marsha
 PASS (a) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Slot.SizeSSZ: 2 instructions, 6 bytes, symtab/objdump/LLVM/ELF bytes and labels agree
 PASS (a) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.ValidatorIndex.UnmarshalSSZ: 58 instructions, 254 bytes, symtab/objdump/LLVM/ELF bytes and labels agree
 PASS (a) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.ValidatorIndex.MarshalSSZTo: 47 instructions, 175 bytes, symtab/objdump/LLVM/ELF bytes and labels agree
+PASS (a) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Gwei.UnmarshalSSZ: 58 instructions, 254 bytes, symtab/objdump/LLVM/ELF bytes and labels agree
 PASS (a) github.com_OffchainLabs_prysm_v7_proto_engine_v1.BuilderDepositRequest.MarshalSSZTo: 144 instructions, 659 bytes, symtab/objdump/LLVM/ELF bytes and labels agree
 PASS (a) github.com_OffchainLabs_prysm_v7_proto_engine_v1.BuilderDepositRequest.UnmarshalSSZ: 130 instructions, 613 bytes, symtab/objdump/LLVM/ELF bytes and labels agree
 PASS (a) github.com_OffchainLabs_prysm_v7_proto_engine_v1.BuilderExitRequest.MarshalSSZTo: 105 instructions, 431 bytes, symtab/objdump/LLVM/ELF bytes and labels agree
@@ -182,8 +184,8 @@ PASS (b) ssz.ErrIncorrectListSize = 0x13a2b10 .bss in-symbol
 PASS (b) ssz.ErrIncorrectListSize+8 = 0x13a2b18 .bss in-symbol
 PASS (b) runtime.zerobase = 0x13c74e0 .noptrbss in-symbol
 PASS (b) runtime.writeBarrier = 0x13c7e40 .noptrbss in-symbol
-PASS (c) all.S: 1088 labels, each defined once; 70 external references not defined in all.S; 8 calls to target functions at their entry: ['github.com_OffchainLabs_prysm_v7_consensus_types_primitives.CommitteeIndex.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Epoch.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Slot.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_consensus_types_primitives.ValidatorIndex.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.AttestationData.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Checkpoint.MarshalSSZTo', 'github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Checkpoint.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Deposit_Data.UnmarshalSSZ']
-PASS (e) all.S: 12758 directives equal the 106 function files in order
+PASS (c) all.S: 1098 labels, each defined once; 68 external references not defined in all.S; 10 calls to target functions at their entry: ['github.com_OffchainLabs_prysm_v7_consensus_types_primitives.BuilderIndex.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_consensus_types_primitives.CommitteeIndex.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Epoch.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Gwei.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Slot.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_consensus_types_primitives.ValidatorIndex.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.AttestationData.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Checkpoint.MarshalSSZTo', 'github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Checkpoint.UnmarshalSSZ', 'github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Deposit_Data.UnmarshalSSZ']
+PASS (e) all.S: 12884 directives equal the 108 function files in order
 PASS (f) boxedEight.data: 0xd24400, 8 bytes and 0 words = ELF
 PASS (f) formatActivationEligibilityEpoch.data: 0xc4e129, 30 bytes and 0 words = ELF
 PASS (f) formatActivationEpoch.data: 0xc45eb3, 19 bytes and 0 words = ELF
@@ -235,10 +237,12 @@ PASS (f) typeInt.data: 0xaea9c0, 32 bytes and 2 words = ELF
 PASS (f) typeUint64.data: 0xaea980, 32 bytes and 2 words = ELF
 PASS (f) typeUint8.data: 0xaea800, 32 bytes and 2 words = ELF
 PASS (f) typeUint8Slice.data: 0xade6c0, 32 bytes and 2 words = ELF
+DIFF (d) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.BuilderIndex.UnmarshalSSZ 0x69deb7 padding: elf 660f1f840000000000 asm 90 nopw (%rax,%rax,1) -> nop | (9, 'nopw (%rax,%rax)')
 DIFF (d) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.CommitteeIndex.UnmarshalSSZ 0x69e2f7 padding: elf 660f1f840000000000 asm 90 nopw (%rax,%rax,1) -> nop | (9, 'nopw (%rax,%rax)')
 DIFF (d) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Epoch.UnmarshalSSZ 0x69ed37 padding: elf 660f1f840000000000 asm 90 nopw (%rax,%rax,1) -> nop | (9, 'nopw (%rax,%rax)')
 DIFF (d) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Slot.UnmarshalSSZ 0x69fa17 padding: elf 660f1f840000000000 asm 90 nopw (%rax,%rax,1) -> nop | (9, 'nopw (%rax,%rax)')
 DIFF (d) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.ValidatorIndex.UnmarshalSSZ 0x69ff97 padding: elf 660f1f840000000000 asm 90 nopw (%rax,%rax,1) -> nop | (9, 'nopw (%rax,%rax)')
+DIFF (d) github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Gwei.UnmarshalSSZ 0x6a03d7 padding: elf 660f1f840000000000 asm 90 nopw (%rax,%rax,1) -> nop | (9, 'nopw (%rax,%rax)')
 DIFF (d) github.com_OffchainLabs_prysm_v7_proto_engine_v1.BuilderDepositRequest.MarshalSSZTo 0x7c6e7d padding: elf 0f1f00 asm 90 nopl (%rax) -> nop | (3, 'nopl (%rax)')
 DIFF (d) github.com_OffchainLabs_prysm_v7_proto_engine_v1.BuilderDepositRequest.MarshalSSZTo 0x7c6efc padding: elf 0f1f4000 asm 90 nopl (%rax) -> nop | (4, 'nopl (%rax)')
 DIFF (d) github.com_OffchainLabs_prysm_v7_proto_engine_v1.BuilderDepositRequest.UnmarshalSSZ 0x7c70f7 padding: elf 660f1f840000000000 asm 90 nopw (%rax,%rax,1) -> nop | (9, 'nopw (%rax,%rax)')
@@ -446,9 +450,10 @@ DIFF (d) github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.VoluntaryExit.Unm
 DIFF (d) github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.VoluntaryExit.UnmarshalSSZ 0xa2b07d padding: elf 0f1f00 asm 90 nopl (%rax) -> nop | (3, 'nopl (%rax)')
 DIFF (d) github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.VoluntaryExit.UnmarshalSSZ 0xa2b0de padding: elf 6690 asm 90 data16 nop -> nop | (2, 'nop')
 DIFF (d) github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.VoluntaryExit.UnmarshalSSZ 0xa2b17b padding: elf 0f1f440000 asm 90 nopl (%rax,%rax,1) -> nop | (5, 'nopl (%rax,%rax)')
-PASS (d) 11670 instructions reassembled by clang x86_64-linux-gnu: 11459 byte-identical, 0 encoding, 211 padding
+PASS (d) 11786 instructions reassembled by clang x86_64-linux-gnu: 11573 byte-identical, 0 encoding, 213 padding
 elf sha256 2f7c1d7b4bece5ec8547595aefb4a450122caf2ef33490f43b5b88a644b327be
-S sha256 e0c289f810a0f165c8d5795bc1a46fe27c4ec3aab167462fb7d8d4e6547fdd94 all.S
+S sha256 453e0fec0f57662f5a2d6df391f848d5b96e92f2416e6be65114f707efa9c302 all.S
+S sha256 84534449f37492692d8de60356d5de8b7aa32779c13e70b58e355d5a1ee58a25 github.com_OffchainLabs_prysm_v7_consensus_types_primitives.BuilderIndex.UnmarshalSSZ.S
 S sha256 4a18137fa8425622fa26773a049f67d655839d1320824063ada686158e11a9b0 github.com_OffchainLabs_prysm_v7_consensus_types_primitives.CommitteeIndex.MarshalSSZ.S
 S sha256 bcc78481c1a6cbfa050454db14d05543acc257997c3e8fa4c891eaf48296df5b github.com_OffchainLabs_prysm_v7_consensus_types_primitives.CommitteeIndex.MarshalSSZTo.S
 S sha256 d137ed535c8d663d43734c9d5ce55f2ffd15cbe7aeebd39da9f28734eff2e47c github.com_OffchainLabs_prysm_v7_consensus_types_primitives.CommitteeIndex.SizeSSZ.S
@@ -457,6 +462,7 @@ S sha256 845514f00d134ac7944b7152b5b8c959dcce84dd64530152d0e25f29fff4d275 github
 S sha256 085e64fedf8a9a8e30535dcf1cbf14e3354385a4cee0e6b1755c596c3dc75c1c github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Epoch.MarshalSSZTo.S
 S sha256 ebabe700fb1ee9f1da429d3c878cde9b67c9a7ab57a83e01c63f043ebd3da64d github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Epoch.SizeSSZ.S
 S sha256 2c898376633dcf6240343635b5095c3960a8458732f04223540b1822ca81950f github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Epoch.UnmarshalSSZ.S
+S sha256 1e08bd719041ac877afda029dfa84ca24124b2f93ff25436a90e7ff35139a1c5 github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Gwei.UnmarshalSSZ.S
 S sha256 aff1f3707de50dee5a7ce4e83f1c4224175bb2e06e252827e3b404beac56be12 github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Slot.MarshalSSZ.S
 S sha256 1908baad20a47cc9521b05cd5624799c7e941db8fe64e5057e9d58a2e4a5fd25 github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Slot.MarshalSSZTo.S
 S sha256 0cfd8e07ed73677ad43855459b8894872ee781f01f336f3641510b1c37965705 github.com_OffchainLabs_prysm_v7_consensus_types_primitives.Slot.SizeSSZ.S
@@ -607,4 +613,4 @@ data sha256 938284140e67d2a812e697963a613cede49c0cae09945e7978b8877e6cf63415 typ
 data sha256 c0251f20e4a7bbdb63136bd8b4c3f300857549e84c2b2dbddba4f13211b649d7 typeUint8.data
 data sha256 860c981343b5207afbca906047a0773e2a621f2475e7deaaa0faba968953053d typeUint8Slice.data
 PASS all
-BUNDLE sha256 4d6ef64727dae5b7a65e70db680aebb500f95b86e961cc4e4feacad4313a2e8e
+BUNDLE sha256 fe177c453b9ca53969e2f6fed31b1a13561ae0893251920a7bfd182ec640eabb
