@@ -23,6 +23,8 @@ primitives	ValidatorIndex	uint64	-	accept	-
 primitives	Epoch	uint64	-	accept	-
 primitives	Slot	uint64	-	accept	-
 primitives	CommitteeIndex	uint64	-	accept	-
+primitives	Gwei	uint64	-	accept	-
+primitives	BuilderIndex	uint64	-	accept	-
 # decoder --whole-accept: the accept path and the size reject of a flat decoder.
 v1alpha1	BeaconBlockHeader	decoder --whole-accept	-	accept	spec,decode-spec,reject-witness
 v1alpha1	Eth1Data	decoder --whole-accept	-	accept	spec,decode-spec,reject-witness

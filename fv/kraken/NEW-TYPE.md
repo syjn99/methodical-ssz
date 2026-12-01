@@ -58,7 +58,7 @@ A type outside the inventory has its code in the ELF, but it lacks these items:
 - `gen/desc/test_desc.py prepare` writes no `Desc` file for it, and the `Desc` checker has no record of it.
   So step 4.2 does not exist for it.
   The type has no `SpecChecker.lean` and no codec equality with a checker `Desc`, as `lean/Prysm/ValidatorIdentity/` shows.
-- A hand-written type of `consensus-types/primitives` (Epoch, Slot, CommitteeIndex, ValidatorIndex) also has no entry in the IR.
+- A hand-written type of `consensus-types/primitives` (Epoch, Slot, CommitteeIndex, ValidatorIndex, Gwei, BuilderIndex) also has no entry in the IR.
   So the generator modes that read the IR do not apply to it (step 5).
   The `Desc` producer reads only the IR, so the type has no checker `Desc`.
   Thus the proof inventory does not ask for a codec equality for its decoder (step 7).
@@ -208,7 +208,7 @@ The proof gives it with `Decode.accept_function_spec_holds` of the callee type.
 `lean/Prysm/PendingPartialWithdrawal/DecodeAccept.lean` does this for the callees ValidatorIndex and Epoch.
 
 A uint64 primitive decoder uses the mode `uint64` and the package `primitives`.
-The `uint64` rows of `gen/generator/types.tsv` name ValidatorIndex, Epoch, Slot and CommitteeIndex.
+The `uint64` rows of `gen/generator/types.tsv` name ValidatorIndex, Epoch, Slot, CommitteeIndex, Gwei and BuilderIndex.
 The files of ValidatorIndex are the model:
 
 - `Code.lean`, and `GeneratedDecodeAccept.lean` with `Decode.generated_accept` (the `uint64` mode writes it);
