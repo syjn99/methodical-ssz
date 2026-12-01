@@ -1,0 +1,44 @@
+[
+  {
+    "id": "bls-to-execution-change-decode-reject-size-spec-control",
+    "module": "Prysm/BLSToExecutionChange/DecodeSpec.lean",
+    "theorem": "Prysm.BLSToExecutionChange.Decode.reject_size_spec",
+    "kind": "control"
+  },
+  {
+    "id": "bls-to-execution-change-decode-reject-size-spec-statement-hbs-76-to-75",
+    "module": "Prysm/BLSToExecutionChange/DecodeSpec.lean",
+    "theorem": "Prysm.BLSToExecutionChange.Decode.reject_size_spec",
+    "kind": "statement",
+    "old": "(hbs : bs.size ≠ 76)",
+    "new": "(hbs : bs.size ≠ 75)"
+  },
+  {
+    "id": "bls-to-execution-change-decode-reject-complete-control",
+    "module": "Prysm/BLSToExecutionChange/DecodeSpec.lean",
+    "theorem": "Prysm.BLSToExecutionChange.Decode.reject_complete",
+    "kind": "control"
+  },
+  {
+    "id": "bls-to-execution-change-decode-reject-complete-statement-size-76-to-75",
+    "module": "Prysm/BLSToExecutionChange/DecodeSpec.lean",
+    "theorem": "Prysm.BLSToExecutionChange.Decode.reject_complete",
+    "kind": "statement",
+    "old": "bs.size ≠ 76",
+    "new": "bs.size ≠ 75"
+  },
+  {
+    "id": "bls-to-execution-change-witness-generated-decode-reject-size-runs-control",
+    "module": "Prysm/BLSToExecutionChange/WitnessGeneratedDecodeRejectSize.lean",
+    "theorem": "Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.runs",
+    "kind": "control"
+  },
+  {
+    "id": "bls-to-execution-change-witness-generated-decode-reject-size-runs-statement-hlen-76-to-77",
+    "module": "Prysm/BLSToExecutionChange/WitnessGeneratedDecodeRejectSize.lean",
+    "theorem": "Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.runs",
+    "kind": "statement",
+    "old": "(hlen : len ≠ 76)",
+    "new": "(hlen : len ≠ 77)"
+  }
+]

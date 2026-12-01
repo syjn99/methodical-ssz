@@ -1,0 +1,59 @@
+{
+ "schema": "fv.kraken.desc/1",
+ "type": "BLSToExecutionChange",
+ "package": "github.com/OffchainLabs/prysm/v7/proto/prysm/v1alpha1",
+ "ssz": {
+  "k": "container",
+  "names": [
+   "ValidatorIndex",
+   "FromBlsPubkey",
+   "ToExecutionAddress"
+  ],
+  "fields": [
+   {
+    "k": "uint",
+    "w": 8
+   },
+   {
+    "k": "byteVector",
+    "n": 48
+   },
+   {
+    "k": "byteVector",
+    "n": 20
+   }
+  ]
+ },
+ "fixed_size": 76,
+ "fixed_part_size": 76,
+ "fields": [
+  {
+   "name": "ValidatorIndex",
+   "index": 0,
+   "offset": 0,
+   "width": 8,
+   "variable": false,
+   "kind": "uint"
+  },
+  {
+   "name": "FromBlsPubkey",
+   "index": 1,
+   "offset": 8,
+   "width": 48,
+   "variable": false,
+   "kind": "byteVector",
+   "length": 48
+  },
+  {
+   "name": "ToExecutionAddress",
+   "index": 2,
+   "offset": 56,
+   "width": 20,
+   "variable": false,
+   "kind": "byteVector",
+   "length": 20
+  }
+ ],
+ "variable_order": [],
+ "reference": null
+}

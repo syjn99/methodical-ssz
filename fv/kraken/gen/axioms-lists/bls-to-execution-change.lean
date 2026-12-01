@@ -1,6 +1,12 @@
 import Prysm.BLSToExecutionChange.Code
 import Prysm.BLSToExecutionChange.GeneratedDecodeAccept
 import Prysm.BLSToExecutionChange.GeneratedEncodeFastPath
+import Prysm.BLSToExecutionChange.DecodeSpec
+import Prysm.BLSToExecutionChange.Spec
+import Prysm.BLSToExecutionChange.SpecChecker
+import Prysm.BLSToExecutionChange.SpecDescription
+import Prysm.BLSToExecutionChange.WitnessGeneratedDecodeAccept
+import Prysm.BLSToExecutionChange.WitnessGeneratedDecodeRejectSize
 
 /-! Hand list of the `BLSToExecutionChange` declarations for `gen/checks/axioms_gate.py`.
 Each name must be in the declaration dump and use only the standard axioms. -/
@@ -66,3 +72,97 @@ Each name must be in the declaration dump and use only the standard axioms. -/
 #print axioms Prysm.BLSToExecutionChange.Encode.generated_head
 #print axioms Prysm.BLSToExecutionChange.Encode.generated_head_kind
 #print axioms Prysm.BLSToExecutionChange.Encode.generated_layout
+#print axioms Prysm.BLSToExecutionChange.Decode.accept_spec
+#print axioms Prysm.BLSToExecutionChange.Decode.reject_complete
+#print axioms Prysm.BLSToExecutionChange.Decode.reject_size_spec
+#print axioms Prysm.BLSToExecutionChange.SszValue
+#print axioms Prysm.BLSToExecutionChange.SszValue._sizeOf_1
+#print axioms Prysm.BLSToExecutionChange.SszValue._sizeOf_inst
+#print axioms Prysm.BLSToExecutionChange.SszValue.accepted_is_encoding
+#print axioms Prysm.BLSToExecutionChange.SszValue.casesOn
+#print axioms Prysm.BLSToExecutionChange.SszValue.ctorIdx
+#print axioms Prysm.BLSToExecutionChange.SszValue.encode
+#print axioms Prysm.BLSToExecutionChange.SszValue.encode.eq_1
+#print axioms Prysm.BLSToExecutionChange.SszValue.encode_size
+#print axioms Prysm.BLSToExecutionChange.SszValue.fromBlsPubkey
+#print axioms Prysm.BLSToExecutionChange.SszValue.mk
+#print axioms Prysm.BLSToExecutionChange.SszValue.mk._flat_ctor
+#print axioms Prysm.BLSToExecutionChange.SszValue.mk.inj
+#print axioms Prysm.BLSToExecutionChange.SszValue.mk.injEq
+#print axioms Prysm.BLSToExecutionChange.SszValue.mk.noConfusion
+#print axioms Prysm.BLSToExecutionChange.SszValue.mk.sizeOf_spec
+#print axioms Prysm.BLSToExecutionChange.SszValue.noConfusion
+#print axioms Prysm.BLSToExecutionChange.SszValue.noConfusionType
+#print axioms Prysm.BLSToExecutionChange.SszValue.rec
+#print axioms Prysm.BLSToExecutionChange.SszValue.recOn
+#print axioms Prysm.BLSToExecutionChange.SszValue.roundtrip
+#print axioms Prysm.BLSToExecutionChange.SszValue.serialize_eq
+#print axioms Prysm.BLSToExecutionChange.SszValue.serialize_eq_checker
+#print axioms Prysm.BLSToExecutionChange.SszValue.spec_accepts_iff
+#print axioms Prysm.BLSToExecutionChange.SszValue.spec_rejects
+#print axioms Prysm.BLSToExecutionChange.SszValue.toExecutionAddress
+#print axioms Prysm.BLSToExecutionChange.SszValue.toValue
+#print axioms Prysm.BLSToExecutionChange.SszValue.toValue.eq_1
+#print axioms Prysm.BLSToExecutionChange.SszValue.toValue_fits
+#print axioms Prysm.BLSToExecutionChange.SszValue.toValue_fits_checker
+#print axioms Prysm.BLSToExecutionChange.SszValue.toValue_injective
+#print axioms Prysm.BLSToExecutionChange.SszValue.toValue_surjective'
+#print axioms Prysm.BLSToExecutionChange.SszValue.toValue_surjective_checker
+#print axioms Prysm.BLSToExecutionChange.SszValue.validatorIndex
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.block
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.dataLabels
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.dataLabels.eq_1
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.frame_rest
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.frame_rest._proof_1
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.frame_rest._proof_2
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.frame_rest.eq_1
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.host
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.host._proof_1
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.host_program_eq
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.initial_state
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.initial_state.eq_1
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.label_bump_pointer
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.label_write_barrier
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.labels_fresh_at_152
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.labels_fresh_at_215
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.labels_fresh_at_221
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.labels_fresh_at_9
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.lift_heap
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.mem
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.placed_at_152
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.placed_at_215
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.placed_at_221
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.placed_at_9
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.program
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.program.eq_1
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.program_length
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.runs
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.zero_word_bytes
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeAccept.zeros
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.block
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.frame_rest
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.frame_rest.eq_1
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.host
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.host._proof_1
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.initial_state
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.initial_state.eq_1
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.label_err_size
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.labels_fresh_at_1
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.mem
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.placed_at_1
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.program
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.program.eq_1
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.program_length
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.runs
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.word_bytes
+#print axioms Prysm.BLSToExecutionChange.Witness.GeneratedDecodeRejectSize.zeros
+#print axioms Prysm.BLSToExecutionChange.checkerDesc
+#print axioms Prysm.BLSToExecutionChange.checkerDesc.eq_1
+#print axioms Prysm.BLSToExecutionChange.checker_wellFormed
+#print axioms Prysm.BLSToExecutionChange.desc
+#print axioms Prysm.BLSToExecutionChange.desc.eq_1
+#print axioms Prysm.BLSToExecutionChange.desc_deserialize_checker
+#print axioms Prysm.BLSToExecutionChange.desc_fixedSize
+#print axioms Prysm.BLSToExecutionChange.desc_kinds
+#print axioms Prysm.BLSToExecutionChange.desc_serialize_checker
+#print axioms Prysm.BLSToExecutionChange.desc_wellFormed
