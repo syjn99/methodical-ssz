@@ -1,0 +1,118 @@
+import Prysm.PendingPartialWithdrawal.DecodeRejectSize
+import Prysm.PendingPartialWithdrawal.Spec
+import Prysm.PendingPartialWithdrawal.DecodeSpec
+import Prysm.PendingPartialWithdrawal.WitnessDecodeRejectSize
+import Prysm.PendingPartialWithdrawal.DecodeAccept
+import Prysm.PendingPartialWithdrawal.WitnessDecodeAccept
+import Prysm.PendingPartialWithdrawal.DecodeSpecAccept
+import Prysm.PendingPartialWithdrawal.Code
+import Prysm.PendingPartialWithdrawal.GeneratedEncodeFastPath
+import Prysm.PendingPartialWithdrawal.GeneratedEncodeFastPathSpec
+import Prysm.PendingPartialWithdrawal.WitnessGeneratedEncodeFastPath
+import Prysm.PendingPartialWithdrawal.GeneratedDecodeAccept
+
+/-! Hand list of the `PendingPartialWithdrawal` declarations for `gen/checks/axioms_gate.py`.
+Each name must be in the declaration dump and use only the standard axioms. -/
+
+#print axioms Prysm.PendingPartialWithdrawal.Decode.reject_size
+#print axioms Prysm.PendingPartialWithdrawal.desc_wellFormed
+#print axioms Prysm.PendingPartialWithdrawal.desc_fixedSize
+#print axioms Prysm.PendingPartialWithdrawal.desc_serialize_checker
+#print axioms Prysm.PendingPartialWithdrawal.SszValue.encode_size
+#print axioms Prysm.PendingPartialWithdrawal.SszValue.toValue_fits
+#print axioms Prysm.PendingPartialWithdrawal.SszValue.toValue_injective
+#print axioms Prysm.PendingPartialWithdrawal.SszValue.serialize_eq
+#print axioms Prysm.PendingPartialWithdrawal.SszValue.roundtrip
+#print axioms Prysm.PendingPartialWithdrawal.SszValue.accepted_is_encoding
+#print axioms Prysm.PendingPartialWithdrawal.SszValue.spec_accepts_iff
+#print axioms Prysm.PendingPartialWithdrawal.SszValue.spec_rejects
+#print axioms Prysm.PendingPartialWithdrawal.desc_deserialize_checker
+#print axioms Prysm.PendingPartialWithdrawal.Decode.reject_size_spec
+#print axioms Prysm.PendingPartialWithdrawal.Decode.reject_complete
+#print axioms Prysm.PendingPartialWithdrawal.Witness.DecodeRejectSize.runs
+#print axioms Prysm.PendingPartialWithdrawal.Decode.accept
+#print axioms Prysm.PendingPartialWithdrawal.Decode.epilogue
+#print axioms Prysm.PendingPartialWithdrawal.Decode.head
+#print axioms Prysm.PendingPartialWithdrawal.Decode.accept_guard
+#print axioms Prysm.PendingPartialWithdrawal.Decode.head_stack_pointer
+#print axioms Prysm.PendingPartialWithdrawal.Witness.DecodeAccept.program_length
+#print axioms Prysm.PendingPartialWithdrawal.Witness.DecodeAccept.labels_fresh_at_1
+#print axioms Prysm.PendingPartialWithdrawal.Witness.DecodeAccept.labels_fresh_at_110
+#print axioms Prysm.PendingPartialWithdrawal.Witness.DecodeAccept.labels_fresh_at_173
+#print axioms Prysm.PendingPartialWithdrawal.Witness.DecodeAccept.placed_at_1
+#print axioms Prysm.PendingPartialWithdrawal.Witness.DecodeAccept.placed_at_110
+#print axioms Prysm.PendingPartialWithdrawal.Witness.DecodeAccept.placed_at_173
+#print axioms Prysm.PendingPartialWithdrawal.Witness.DecodeAccept.host_program_eq
+#print axioms Prysm.PendingPartialWithdrawal.Witness.DecodeAccept.runs
+#print axioms Prysm.PendingPartialWithdrawal.Decode.accept_spec
+#print axioms Prysm.PendingPartialWithdrawal.Code.marshalSSZTo
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_epilogue
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_epilogue_kind
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_field_0
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_field_0_kind
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_field_1
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_field_1_kind
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_field_2
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_field_2_kind
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_fast
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_fast_kind
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_head
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_head_kind
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_layout
+#print axioms Prysm.PendingPartialWithdrawal.SszValue.encode_toList_generated
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_fast_spec
+#print axioms Prysm.PendingPartialWithdrawal.Encode.generated_fast_split
+#print axioms Prysm.PendingPartialWithdrawal.Witness.GeneratedEncodeFastPath.program
+#print axioms Prysm.PendingPartialWithdrawal.Witness.GeneratedEncodeFastPath.program_length
+#print axioms Prysm.PendingPartialWithdrawal.Witness.GeneratedEncodeFastPath.block
+#print axioms Prysm.PendingPartialWithdrawal.Witness.GeneratedEncodeFastPath.initial_state
+#print axioms Prysm.PendingPartialWithdrawal.Witness.GeneratedEncodeFastPath.labels_fresh_at_0
+#print axioms Prysm.PendingPartialWithdrawal.Witness.GeneratedEncodeFastPath.placed_at_0
+#print axioms Prysm.PendingPartialWithdrawal.Witness.GeneratedEncodeFastPath.host
+#print axioms Prysm.PendingPartialWithdrawal.Witness.GeneratedEncodeFastPath.mem
+#print axioms Prysm.PendingPartialWithdrawal.Witness.GeneratedEncodeFastPath.runs_empty
+#print axioms Prysm.PendingPartialWithdrawal.Witness.GeneratedEncodeFastPath.runs_prefix
+#print axioms Prysm.PendingPartialWithdrawal.Witness.GeneratedEncodeFastPath.word_bytes
+#print axioms Prysm.PendingPartialWithdrawal.Witness.GeneratedEncodeFastPath.zeros
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_Index_call
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_Index_call_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_WithdrawableEpoch_call
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_WithdrawableEpoch_call_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_accept
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_accept_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_epilogue
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_epilogue_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_field_1
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_field_1_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_fields_2_3
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_fields_2_3_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_head
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_head_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_reject
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_reject_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_15
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_15_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_16
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_16_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_48
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_48_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_49
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_49_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_50
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_50_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_51
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_51_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_52
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_52_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_53
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_53_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_54
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_54_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_55
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_55_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_56
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_56_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_57
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_57_kind
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_58
+#print axioms Prysm.PendingPartialWithdrawal.Decode.generated_directive_58_kind
