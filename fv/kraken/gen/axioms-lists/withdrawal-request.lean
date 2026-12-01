@@ -1,6 +1,12 @@
 import Prysm.WithdrawalRequest.Code
 import Prysm.WithdrawalRequest.GeneratedDecodeAccept
 import Prysm.WithdrawalRequest.GeneratedEncodeFastPath
+import Prysm.WithdrawalRequest.DecodeSpec
+import Prysm.WithdrawalRequest.Spec
+import Prysm.WithdrawalRequest.SpecChecker
+import Prysm.WithdrawalRequest.SpecDescription
+import Prysm.WithdrawalRequest.WitnessGeneratedDecodeAccept
+import Prysm.WithdrawalRequest.WitnessGeneratedDecodeRejectSize
 
 /-! Hand list of the `WithdrawalRequest` declarations for `gen/checks/axioms_gate.py`.
 Each name must be in the declaration dump and use only the standard axioms. -/
@@ -62,3 +68,95 @@ Each name must be in the declaration dump and use only the standard axioms. -/
 #print axioms Prysm.WithdrawalRequest.Encode.generated_head
 #print axioms Prysm.WithdrawalRequest.Encode.generated_head_kind
 #print axioms Prysm.WithdrawalRequest.Encode.generated_layout
+#print axioms Prysm.WithdrawalRequest.Decode.accept_spec
+#print axioms Prysm.WithdrawalRequest.Decode.reject_complete
+#print axioms Prysm.WithdrawalRequest.Decode.reject_size_spec
+#print axioms Prysm.WithdrawalRequest.SszValue
+#print axioms Prysm.WithdrawalRequest.SszValue._sizeOf_1
+#print axioms Prysm.WithdrawalRequest.SszValue._sizeOf_inst
+#print axioms Prysm.WithdrawalRequest.SszValue.accepted_is_encoding
+#print axioms Prysm.WithdrawalRequest.SszValue.amount
+#print axioms Prysm.WithdrawalRequest.SszValue.casesOn
+#print axioms Prysm.WithdrawalRequest.SszValue.ctorIdx
+#print axioms Prysm.WithdrawalRequest.SszValue.encode
+#print axioms Prysm.WithdrawalRequest.SszValue.encode.eq_1
+#print axioms Prysm.WithdrawalRequest.SszValue.encode_size
+#print axioms Prysm.WithdrawalRequest.SszValue.mk
+#print axioms Prysm.WithdrawalRequest.SszValue.mk._flat_ctor
+#print axioms Prysm.WithdrawalRequest.SszValue.mk.inj
+#print axioms Prysm.WithdrawalRequest.SszValue.mk.injEq
+#print axioms Prysm.WithdrawalRequest.SszValue.mk.noConfusion
+#print axioms Prysm.WithdrawalRequest.SszValue.mk.sizeOf_spec
+#print axioms Prysm.WithdrawalRequest.SszValue.noConfusion
+#print axioms Prysm.WithdrawalRequest.SszValue.noConfusionType
+#print axioms Prysm.WithdrawalRequest.SszValue.rec
+#print axioms Prysm.WithdrawalRequest.SszValue.recOn
+#print axioms Prysm.WithdrawalRequest.SszValue.roundtrip
+#print axioms Prysm.WithdrawalRequest.SszValue.serialize_eq
+#print axioms Prysm.WithdrawalRequest.SszValue.serialize_eq_checker
+#print axioms Prysm.WithdrawalRequest.SszValue.sourceAddress
+#print axioms Prysm.WithdrawalRequest.SszValue.spec_accepts_iff
+#print axioms Prysm.WithdrawalRequest.SszValue.spec_rejects
+#print axioms Prysm.WithdrawalRequest.SszValue.toValue
+#print axioms Prysm.WithdrawalRequest.SszValue.toValue.eq_1
+#print axioms Prysm.WithdrawalRequest.SszValue.toValue_fits
+#print axioms Prysm.WithdrawalRequest.SszValue.toValue_fits_checker
+#print axioms Prysm.WithdrawalRequest.SszValue.toValue_injective
+#print axioms Prysm.WithdrawalRequest.SszValue.toValue_surjective'
+#print axioms Prysm.WithdrawalRequest.SszValue.toValue_surjective_checker
+#print axioms Prysm.WithdrawalRequest.SszValue.validatorPubkey
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.block
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.dataLabels
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.dataLabels.eq_1
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.frame_rest
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.frame_rest._proof_1
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.frame_rest._proof_2
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.frame_rest.eq_1
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.host
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.host._proof_1
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.host_program_eq
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.initial_state
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.initial_state.eq_1
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.label_bump_pointer
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.label_write_barrier
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.labels_fresh_at_117
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.labels_fresh_at_123
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.labels_fresh_at_9
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.lift_heap
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.mem
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.placed_at_117
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.placed_at_123
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.placed_at_9
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.program
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.program.eq_1
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.program_length
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.runs
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.zero_word_bytes
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeAccept.zeros
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.block
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.frame_rest
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.frame_rest.eq_1
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.host
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.host._proof_1
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.initial_state
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.initial_state.eq_1
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.label_err_size
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.labels_fresh_at_1
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.mem
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.placed_at_1
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.program
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.program.eq_1
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.program_length
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.runs
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.word_bytes
+#print axioms Prysm.WithdrawalRequest.Witness.GeneratedDecodeRejectSize.zeros
+#print axioms Prysm.WithdrawalRequest.checkerDesc
+#print axioms Prysm.WithdrawalRequest.checkerDesc.eq_1
+#print axioms Prysm.WithdrawalRequest.checker_wellFormed
+#print axioms Prysm.WithdrawalRequest.desc
+#print axioms Prysm.WithdrawalRequest.desc.eq_1
+#print axioms Prysm.WithdrawalRequest.desc_deserialize_checker
+#print axioms Prysm.WithdrawalRequest.desc_fixedSize
+#print axioms Prysm.WithdrawalRequest.desc_kinds
+#print axioms Prysm.WithdrawalRequest.desc_serialize_checker
+#print axioms Prysm.WithdrawalRequest.desc_wellFormed

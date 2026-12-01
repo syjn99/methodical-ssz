@@ -43,13 +43,14 @@ SPEC_TYPES = {  # Go type name: (fields [(name, 'u'|'b', n)], checker (lean name
               ('headSlot', 'u', 8), ('earliestAvailableSlot', 'u', 8)], ('checkerDesc', None)),
  'Withdrawal': ([('index', 'u', 8), ('validatorIndex', 'u', 8), ('address', 'b', 20), ('amount', 'u', 8)],
                 ('checkerDesc', None)),
+ 'WithdrawalRequest': ([('sourceAddress', 'b', 20), ('validatorPubkey', 'b', 48), ('amount', 'u', 8)], ('checkerDesc', None)),
 }
 # The source of the hand `Desc` (SpecDescription.lean) of each type of SPEC_TYPES: consensus-specs or the Prysm proto
 # definition. `desc_from_consensus_specs` stops with a message for a type in neither set.
 DESC_FROM_CONSENSUS_SPECS = {'BeaconBlockHeader', 'Eth1Data', 'BlobIdentifier', 'DepositMessage', 'Deposit_Data',
                              'SyncCommitteeMessage', 'PendingConsolidation', 'PendingDeposit', 'HistoricalSummary',
                              'SigningData', 'SyncAggregatorSelectionData', 'VoluntaryExit', 'PendingPartialWithdrawal',
-                             'Status', 'StatusV2', 'Withdrawal'}
+                             'Status', 'StatusV2', 'Withdrawal', 'WithdrawalRequest'}
 DESC_FROM_PRYSM_PROTO = {'DepositRequest', 'BuilderDepositRequest', 'BeaconBlocksByRangeRequest',
                          'BlobSidecarsByRangeRequest', 'ExecutionPayloadEnvelopesByRangeRequest',
                          'PartialDataColumnGroupID', 'ValidatorIdentity', 'BuilderPreferences', 'ValidatorBalance'}
@@ -300,6 +301,7 @@ descnames = {
  'Status': ['fork_digest', 'finalized_root', 'finalized_epoch', 'head_root', 'head_slot'],
  'StatusV2': ['fork_digest', 'finalized_root', 'finalized_epoch', 'head_root', 'head_slot', 'earliest_available_slot'],
  'Withdrawal': ['index', 'validator_index', 'address', 'amount'],
+ 'WithdrawalRequest': ['source_address', 'validator_pubkey', 'amount'],
 }
 
 
