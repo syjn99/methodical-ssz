@@ -1,4 +1,5 @@
 kind	go_type	name	what	label	offset	length	used_by
+function	github.com/OffchainLabs/prysm/v7/consensus-types/primitives.BuilderIndex	UnmarshalSSZ	decoder	-	-	-	-
 function	github.com/OffchainLabs/prysm/v7/consensus-types/primitives.CommitteeIndex	UnmarshalSSZ	decoder	-	-	-	-
 function	github.com/OffchainLabs/prysm/v7/consensus-types/primitives.CommitteeIndex	MarshalSSZTo	encoder into a caller buffer	-	-	-	-
 function	github.com/OffchainLabs/prysm/v7/consensus-types/primitives.CommitteeIndex	MarshalSSZ	encoder into a new buffer	-	-	-	-
@@ -7,6 +8,7 @@ function	github.com/OffchainLabs/prysm/v7/consensus-types/primitives.Epoch	Unmar
 function	github.com/OffchainLabs/prysm/v7/consensus-types/primitives.Epoch	MarshalSSZTo	encoder into a caller buffer	-	-	-	-
 function	github.com/OffchainLabs/prysm/v7/consensus-types/primitives.Epoch	MarshalSSZ	encoder into a new buffer	-	-	-	-
 function	github.com/OffchainLabs/prysm/v7/consensus-types/primitives.Epoch	SizeSSZ	encoded size	-	-	-	-
+function	github.com/OffchainLabs/prysm/v7/consensus-types/primitives.Gwei	UnmarshalSSZ	decoder	-	-	-	-
 function	github.com/OffchainLabs/prysm/v7/consensus-types/primitives.Slot	UnmarshalSSZ	decoder	-	-	-	-
 function	github.com/OffchainLabs/prysm/v7/consensus-types/primitives.Slot	MarshalSSZTo	encoder into a caller buffer	-	-	-	-
 function	github.com/OffchainLabs/prysm/v7/consensus-types/primitives.Slot	MarshalSSZ	encoder into a new buffer	-	-	-	-

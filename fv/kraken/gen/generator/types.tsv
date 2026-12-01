@@ -23,6 +23,8 @@ primitives	ValidatorIndex	uint64	-	accept	-
 primitives	Epoch	uint64	-	accept	-
 primitives	Slot	uint64	-	accept	-
 primitives	CommitteeIndex	uint64	-	accept	-
+primitives	Gwei	uint64	-	accept	-
+primitives	BuilderIndex	uint64	-	accept	-
 # decoder --whole-accept: the accept path and the size reject of a flat decoder.
 v1alpha1	BeaconBlockHeader	decoder --whole-accept	-	accept	spec,decode-spec,reject-witness
 v1alpha1	Eth1Data	decoder --whole-accept	-	accept	spec,decode-spec,reject-witness
@@ -53,9 +55,9 @@ v1	WithdrawalRequest	decoder --whole-accept	-	accept	hand-list
 v1alpha1	BLSToExecutionChange	decoder --whole-accept	-	accept	hand-list
 v1alpha1	BeaconBlocksByRangeRequest	decoder --whole-accept	-	accept	spec,decode-spec,reject-witness,accept-witness,negative-cases,hand-list
 v1alpha1	BlobSidecarsByRangeRequest	decoder --whole-accept	-	accept	spec,decode-spec,reject-witness,accept-witness,negative-cases,hand-list
-v1alpha1	Builder	decoder --whole-accept	-	refuse	-
-v1alpha1	BuilderPendingWithdrawal	decoder --whole-accept	-	refuse	-
-v1alpha1	BuilderPreferences	decoder --whole-accept	-	refuse	-
+v1alpha1	Builder	decoder --whole-accept	-	accept	-
+v1alpha1	BuilderPendingWithdrawal	decoder --whole-accept	-	accept	-
+v1alpha1	BuilderPreferences	decoder --whole-accept	-	accept	-
 v1alpha1	ENRForkID	decoder --whole-accept	-	accept	hand-list
 v1alpha1	ExecutionPayloadEnvelopesByRangeRequest	decoder --whole-accept	-	accept	spec,decode-spec,reject-witness,accept-witness,negative-cases,hand-list
 v1alpha1	Fork	decoder --whole-accept	-	accept	hand-list

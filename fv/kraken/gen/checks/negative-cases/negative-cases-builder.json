@@ -1,0 +1,60 @@
+[
+ {
+  "id": "builder-decode-generated-accept-control",
+  "module": "Prysm/Builder/GeneratedDecodeAccept.lean",
+  "theorem": "Prysm.Builder.Decode.generated_accept",
+  "kind": "control",
+  "code_definition": "unmarshalSSZ",
+  "assembly": "github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Builder.UnmarshalSSZ.S"
+ },
+ {
+  "id": "builder-decode-generated-version-segment-control",
+  "module": "Prysm/Builder/GeneratedDecodeAccept.lean",
+  "theorem": "Prysm.Builder.Decode.generated_Version_segment",
+  "kind": "control",
+  "code_definition": "unmarshalSSZ",
+  "assembly": "github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Builder.UnmarshalSSZ.S"
+ },
+ {
+  "id": "builder-decode-generated-version-segment-code-movzbl-0x30-to-0x31",
+  "module": "Prysm/Builder/GeneratedDecodeAccept.lean",
+  "theorem": "Prysm.Builder.Decode.generated_Version_segment",
+  "kind": "code",
+  "code_definition": "unmarshalSSZ",
+  "assembly": "github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Builder.UnmarshalSSZ.S",
+  "old": "movzbl 0x30(%rsi),%edi",
+  "new": "movzbl 0x31(%rsi),%edi",
+  "note": "the 8-bit load reads the byte after the Version field"
+ },
+ {
+  "id": "builder-decode-generated-version-segment-code-dil-to-sil",
+  "module": "Prysm/Builder/GeneratedDecodeAccept.lean",
+  "theorem": "Prysm.Builder.Decode.generated_Version_segment",
+  "kind": "code",
+  "code_definition": "unmarshalSSZ",
+  "assembly": "github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Builder.UnmarshalSSZ.S",
+  "old": "mov %dil,(%rax)",
+  "new": "mov %sil,(%rax)",
+  "note": "the 8-bit store writes the low byte of the buffer pointer, not the loaded byte"
+ },
+ {
+  "id": "builder-decode-generated-version-segment-code-movq-0x1-to-0x2",
+  "module": "Prysm/Builder/GeneratedDecodeAccept.lean",
+  "theorem": "Prysm.Builder.Decode.generated_Version_segment",
+  "kind": "code",
+  "code_definition": "unmarshalSSZ",
+  "assembly": "github.com_OffchainLabs_prysm_v7_proto_prysm_v1alpha1.Builder.UnmarshalSSZ.S",
+  "old": "movq $0x1,0x28(%rdx)",
+  "new": "movq $0x2,0x28(%rdx)",
+  "note": "the slice length after the copy is 2, not 1"
+ },
+ {
+  "id": "builder-decode-generated-version-segment-statement-heap-1-to-0",
+  "module": "Prysm/Builder/GeneratedDecodeAccept.lean",
+  "theorem": "Prysm.Builder.Decode.generated_Version_segment",
+  "kind": "statement",
+  "old": "⋆ Heap (avail - 1)",
+  "new": "⋆ Heap avail",
+  "note": "makeslice takes 1 byte of the heap"
+ }
+]

@@ -157,15 +157,14 @@ Paths are relative to `fv/kraken/`, unless they start with `sszgen/`, `ssz/` or 
 ### The proof generator covers only some code forms
 
 - What does not hold: `gen/generator/generator.py` does not cover every field form.
-  It covers 8-byte `uint64` fields and byte vectors of 4, 20, 32, 48 and 96 bytes.
-  On the encoder side, it also covers byte vectors of 1 byte.
-  It covers the callees `Slot`, `CommitteeIndex`, `ValidatorIndex` and `Epoch`.
+  It covers 8-byte `uint64` fields and byte vectors of 1, 4, 20, 32, 48 and 96 bytes.
+  It covers the callees `Slot`, `CommitteeIndex`, `ValidatorIndex`, `Epoch`, `Gwei` and `BuilderIndex`.
   It covers uint64 fields after the set-up of the next callee call, with one field theorem for these fields.
   It covers a pointer field to a nested `Checkpoint` on the decoder side, with the kinds of `lean/Codec/Kind/DecodeAcceptNestedAnyFrame.lean`.
   The nested form covers only the code path without a write barrier, and only the callee `Checkpoint`.
   On the encoder side, it covers a pointer field to a nested `Checkpoint` with the kinds of `lean/Codec/Kind/EncodeFastPathNestedAnyFrame.lean`.
   This form covers only a pointer that is not nil, and no `runtime.memmove` call after a nested call.
-  It refuses byte vectors of other sizes, `bool` fields, the `Gwei` callee, other interleaved fields and other nested containers.
+  It refuses byte vectors of other sizes, `bool` fields, other interleaved fields and other nested containers.
   On the encoder side, the compiled sites that append a 32-byte field have different instruction texts.
   Only the call step is shared between them.
 - Effect: a refused type needs hand proofs.

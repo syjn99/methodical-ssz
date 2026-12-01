@@ -58,7 +58,7 @@ A type outside the inventory has its code in the ELF, but it lacks these items:
 - `gen/desc/test_desc.py prepare` writes no `Desc` file for it, and the `Desc` checker has no record of it.
   So step 4.2 does not exist for it.
   The type has no `SpecChecker.lean` and no codec equality with a checker `Desc`, as `lean/Prysm/ValidatorIdentity/` shows.
-- A hand-written type of `consensus-types/primitives` (Epoch, Slot, CommitteeIndex, ValidatorIndex) also has no entry in the IR.
+- A hand-written type of `consensus-types/primitives` (Epoch, Slot, CommitteeIndex, ValidatorIndex, Gwei, BuilderIndex) also has no entry in the IR.
   So the generator modes that read the IR do not apply to it (step 5).
   The `Desc` producer reads only the IR, so the type has no checker `Desc`.
   Thus the proof inventory does not ask for a codec equality for its decoder (step 7).
@@ -188,7 +188,7 @@ For a row with another result than its `expect` value, a message names the row a
 
 Exit 2 is a refusal.
 The generator writes nothing to standard output.
-The last line of `<T>.whole-accept.stderr` or `<T>.fast-path.stderr` gives the reason, for example `byte vector of size 1`.
+The last line of `<T>.whole-accept.stderr` or `<T>.fast-path.stderr` gives the reason, for example `field kind bool (bool)`.
 `FINDINGS.md`, entry "The proof generator covers only some code forms", lists the covered forms.
 Keep the row of a refused method with `refuse`: then `gen.sh` checks that the generator still refuses it.
 A refused method needs hand proofs with the roles `DecodeAccept`, `DecodeRejectSize`, `EncodeFastPath` and their witnesses.
@@ -208,7 +208,7 @@ The proof gives it with `Decode.accept_function_spec_holds` of the callee type.
 `lean/Prysm/PendingPartialWithdrawal/DecodeAccept.lean` does this for the callees ValidatorIndex and Epoch.
 
 A uint64 primitive decoder uses the mode `uint64` and the package `primitives`.
-The `uint64` rows of `gen/generator/types.tsv` name ValidatorIndex, Epoch, Slot and CommitteeIndex.
+The `uint64` rows of `gen/generator/types.tsv` name ValidatorIndex, Epoch, Slot, CommitteeIndex, Gwei and BuilderIndex.
 The files of ValidatorIndex are the model:
 
 - `Code.lean`, and `GeneratedDecodeAccept.lean` with `Decode.generated_accept` (the `uint64` mode writes it);
@@ -256,7 +256,7 @@ A tool stops with a message that names the type when the type has no entry in it
 | `negative-cases` | `gen/flat-types/flat_types_negative_cases.py` | The decoder row for the decoder cases, the encoder row for the encoder cases | None |
 | `hand-list` | `gen/flat-types/flat_types_hand_list.py` | One row of the type | None |
 
-A type whose decoder the generator refuses gives `spec` and `hand-list` in its encoder row, as BuilderPreferences does.
+A type whose decoder the generator refuses gives `spec` and `hand-list` in its encoder row.
 
 From `fv/kraken`:
 

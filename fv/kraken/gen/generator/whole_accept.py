@@ -16,11 +16,13 @@ ADDR = '(by simp only [Int64.toBitVec_ofNat] <;> bv_omega)'
 ADDR0 = '(by simp only [Int64.toBitVec_ofNat]; exact BitVec.add_zero _)'
 RVT = {'rcv': 's.regs.rax.toBitVec', 'bf': 's.regs.rbx.toBitVec', 'zero': '0'}
 PRIM = 'github.com_OffchainLabs_prysm_v7_consensus_types_primitives.'
-# callee symbol -> (code constant, binder suffix, proved spec theorem); the four proved callees (interface of the whole-accept lemmas)
+# callee symbol -> (code constant, binder suffix, proved spec theorem); the six proved callees (interface of the whole-accept lemmas)
 WHOLE_ACCEPT_CALLEES = {PRIM + 'Slot.UnmarshalSSZ': ('Prysm.Slot.Code.unmarshalSSZ', 'S', 'Prysm.Slot.Decode.accept_function_spec_holds'),
               PRIM + 'CommitteeIndex.UnmarshalSSZ': ('Prysm.CommitteeIndex.Code.unmarshalSSZ', 'C', 'Prysm.CommitteeIndex.Decode.accept_function_spec_holds'),
               PRIM + 'ValidatorIndex.UnmarshalSSZ': ('Prysm.ValidatorIndex.Code.unmarshalSSZ', 'V', 'Prysm.ValidatorIndex.Decode.accept_function_spec_holds'),
-              PRIM + 'Epoch.UnmarshalSSZ': ('Prysm.Epoch.Code.unmarshalSSZ', 'E', 'Prysm.Epoch.Decode.accept_function_spec_holds')}
+              PRIM + 'Epoch.UnmarshalSSZ': ('Prysm.Epoch.Code.unmarshalSSZ', 'E', 'Prysm.Epoch.Decode.accept_function_spec_holds'),
+              PRIM + 'Gwei.UnmarshalSSZ': ('Prysm.Gwei.Code.unmarshalSSZ', 'G', 'Prysm.Gwei.Decode.accept_function_spec_holds'),
+              PRIM + 'BuilderIndex.UnmarshalSSZ': ('Prysm.BuilderIndex.Code.unmarshalSSZ', 'BI', 'Prysm.BuilderIndex.Decode.accept_function_spec_holds')}
 # nested container callees (`Codec.NestedCheckpointCalleeAccept`): callee symbol -> (code constant, binder suffix, proved spec
 # theorem, the callees of the callee). The spec theorem takes the placements of the callee and of its own callees, then
 # `Heap S` and the callee's contracts `MakesliceContract … S`, `MemmoveContract S`.
@@ -32,6 +34,8 @@ WHOLE_ACCEPT_NESTED_CALLEES = {V1A + 'Checkpoint.UnmarshalSSZ': ('Prysm.Checkpoi
 WHOLE_ACCEPT_CALLEE_SPEC_MODULES = {PRIM + 'ValidatorIndex.UnmarshalSSZ': 'Prysm.ValidatorIndex.DecodeAcceptFunctionSpec',
               PRIM + 'Epoch.UnmarshalSSZ': 'Prysm.Epoch.DecodeAcceptFunctionSpec', PRIM + 'Slot.UnmarshalSSZ': 'Prysm.Slot.DecodeAcceptFunctionSpec',
               PRIM + 'CommitteeIndex.UnmarshalSSZ': 'Prysm.CommitteeIndex.DecodeAcceptFunctionSpec',
+              PRIM + 'Gwei.UnmarshalSSZ': 'Prysm.Gwei.DecodeAcceptFunctionSpec',
+              PRIM + 'BuilderIndex.UnmarshalSSZ': 'Prysm.BuilderIndex.DecodeAcceptFunctionSpec',
               V1A + 'Checkpoint.UnmarshalSSZ': 'Prysm.Checkpoint.FunctionSpecsAsNestedField'}
 # the imports of every generated file; the spec modules of the called callees go after the first two
 WHOLE_ACCEPT_IMPORTS = ['Codec.Kind.DecodeAcceptAnyFrame', 'Codec.FieldFrame', 'Codec.DecoderHeadEpilogue', 'Codec.DecodeRejectSizeAnyFrame']
@@ -479,7 +483,7 @@ class T:
         return f"(frame_low_address_extra _ {fr} {loB} S {x} (by decide))", f'(S + {x})'
 
     def f_inline(self, i, d, d2, f, hy):
-        """A 4-byte field: the inline-copy segment theorem; its end state is boundary state i + 1."""
+        """A 4-byte or 1-byte field: the inline-copy segment theorem; its end state is boundary state i + 1."""
         fr = self.frame
         pre = f.get('pre', [])
         s = self.prefix(d, hy, destructure=bool(pre))
@@ -531,7 +535,8 @@ class T:
         s += ("  refine ⟨hpc', hrsp', hrbp', hr14', " + ''.join(h + ', ' for h in rp) + ''.join(p + ', ' for p in self.pnames(d2))
               + "spl', lo', hspl', hlo', ?_⟩\n  dsimp only\n")
         s += f"  rw [show k + {f['jc']} + 1 = k + {f['jc'] + 1} from rfl] at Hm'\n"
-        if h0: s += f"  rw [show avail - {h0} - 4 = avail - {h0 + 4} by omega] at Hm'\n"
+        n = self.fields[i][2]
+        if h0: s += f"  rw [show avail - {h0} - {n} = avail - {h0 + n} by omega] at Hm'\n"
         return s + "  ecancel\n"
 
     def f_call(self, i, d, d2, f, hy):
@@ -861,7 +866,7 @@ def whole_accept_derive(dirs, fields, head_end, F, done, end, args, label_index)
     go = 8 if st else 0
     for i, (fname, src, fo, cls, info) in enumerate(fields):
         if cls == 'bytes':
-            if info not in (4, 20, 32, 48, 96):
+            if info not in (1, 4, 20, 32, 48, 96):
                 refuse(f"whole-accept: field {fname}: byte size {info}")
             fl.append((f'fv{i}', 'bytes', info))
             sz, gz = info, 24
@@ -1066,7 +1071,7 @@ def whole_accept_derive(dirs, fields, head_end, F, done, end, args, label_index)
             steps.append(whole_accept_step(u, regs, stk, frame, pfx, fl, i, fields))
         cls = fields[i][3]
         if cls == 'bytes' and blk is not None and blk['kind'] == 'inline':
-            # the 4-byte inline-copy segment: the field event is the end of the segment (no pointer tail, no pointer slot)
+            # the 4-byte or 1-byte inline-copy segment: the field event is the end of the segment (no pointer tail, no pointer slot)
             if any(u['kind'] != 'st' or u['rB'] != 'rsp' for u in us[:us.index(blk)]):
                 refuse(f"whole-accept field {fname}: set-up before the segment other than stack stores")
             if tail:
